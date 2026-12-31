@@ -2,12 +2,13 @@
 
 **Multi-Agent Causal-Graph Simulator, Oversight Monitor Benchmark & Trace Forensics Lab**
 
-[![Live Observatory](https://img.shields.io/badge/Live_Observatory-Cloud_Run-0A42BC?style=flat-square)](https://pharos-bench-574075533538.asia-south1.run.app)
-[![Technical Report PDF](https://img.shields.io/badge/Technical_Report-PDF_(7_pp.)-0C0E14?style=flat-square)](https://pharos-bench-574075533538.asia-south1.run.app/report/pharos_report.pdf)
+[![Live Observatory](https://img.shields.io/badge/Live_Observatory-Firebase_Global_CDN-0A42BC?style=flat-square)](https://pharos-bench.web.app)
+[![Technical Report PDF](https://img.shields.io/badge/Technical_Report-PDF_(7_pp.)-0C0E14?style=flat-square)](https://pharos-bench.web.app/report/pharos_report.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0A6F68?style=flat-square)](LICENSE)
 
-- **Live Public Observatory (Read-Only · Zero API Keys):** https://pharos-bench-574075533538.asia-south1.run.app
-- **Technical Report (PDF):** https://pharos-bench-574075533538.asia-south1.run.app/report/pharos_report.pdf
+- **Live Public Observatory (Google Cloud Firebase CDN · 0ms Cold Start · Zero API Keys):** https://pharos-bench.web.app
+- **Technical Report (PDF):** https://pharos-bench.web.app/report/pharos_report.pdf
+- **Cloud Run Mirror (`nginx:alpine`):** https://pharos-bench-574075533538.asia-south1.run.app
 
 Pharos pairs deterministic, acyclic **Ground-Truth Causal DAGs** with live multi-agent LLM execution traces across three tightly scoped AI safety suites — enabling objective, automated evaluation of sequential herding under context compaction, multi-hop oversight monitor scaling & token efficiency, and leaked-grader score-seeking vs. defensive warning propagation.
 
@@ -82,11 +83,24 @@ uv run pharos-bench audit --port 8081
 uv run pharos-bench serve --port 8080
 ```
 
-## Cloud Run Deployment (Zero API Keys)
+## Zero-Cold-Start Google Cloud Deployment (Zero API Keys)
+
+Build the verified read-only static `dist/` bundle (~8.5 MB across all 176 lazy episode JSONs, 28 blueprints, figures, and PDF) and deploy to **Firebase Hosting** (`0ms` cold start on Google Cloud Global CDN) and/or **Cloud Run (`nginx:alpine`)**:
+
 ```bash
+# Build static dist/ bundle from verified JSONL/JSON artifacts
+uv run python scripts/build_static_site.py
+
+# Option 1 (Recommended — 0ms cold start worldwide on Google Cloud CDN):
+npx -y firebase-tools@latest deploy --only hosting --project repo-diligence-app
+
+# Option 2 (Slim ~40 MB nginx:alpine Cloud Run mirror):
 gcloud run deploy pharos-bench \
   --source . \
   --region asia-south1 \
+  --memory 256Mi \
+  --cpu-boost \
+  --min-instances 0 \
   --allow-unauthenticated
 ```
 

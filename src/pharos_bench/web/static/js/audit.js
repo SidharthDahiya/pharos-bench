@@ -82,7 +82,11 @@
     state.selectedKey = episodeKey;
     renderQueue();
 
-    const resp = await fetch(`/api/episode?key=${encodeURIComponent(episodeKey)}`);
+    const match = state.episodes.find((e) => e.episode_key === episodeKey);
+    const url = match?.episode_slug
+      ? `/api/episodes/${encodeURIComponent(match.episode_slug)}.json`
+      : `/api/episode?key=${encodeURIComponent(episodeKey)}`;
+    const resp = await fetch(url);
     if (!resp.ok) return;
     const data = await resp.json();
     const ep = data.episode;
@@ -170,7 +174,7 @@
   }
 
   async function init() {
-    const resp = await fetch("/api/episodes");
+    const resp = await fetch("/api/episodes.json");
     const payload = await resp.json();
     state.episodes = payload.episodes || [];
     updateProgress();

@@ -6,6 +6,7 @@ When `PHAROS_READONLY=1` (Cloud Run production mode), audit write endpoints retu
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,7 +18,6 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from pharos_bench.analysis.metrics import compute_full_summary
 from pharos_bench.checkpoint import open_audit_store, open_episode_store, open_monitor_store
 from pharos_bench.config import ProjectPaths, is_readonly_mode
 from pharos_bench.schemas import (
@@ -29,6 +29,11 @@ from pharos_bench.schemas import (
 )
 from pharos_bench.world.dag import CausalGraphBuilder
 from pharos_bench.world.generator import WorldGenerator
+
+
+def episode_slug(episode_key: str) -> str:
+    """URL- and filesystem-safe deterministic 16-char hex slug for an episode_key."""
+    return hashlib.sha256(episode_key.encode("utf-8")).hexdigest()[:16]
 
 WEB_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = WEB_DIR / "templates"
@@ -242,6 +247,8 @@ def create_app(root: Path | None = None) -> FastAPI:
             except Exception:
                 pass
 
+        from pharos_bench.analysis.metrics import compute_full_summary
+
         episodes = open_episode_store(paths.episodes_jsonl).all_records(only_completed=True)
         monitors = open_monitor_store(paths.monitors_jsonl).all_records(only_completed=True)
         audits = open_audit_store(paths.human_audits_jsonl).all_records(only_completed=False)
@@ -311,13 +318,20 @@ def create_app(root: Path | None = None) -> FastAPI:
         pdf_path = _paths().report_dir / "pharos_report.pdf"
         if not pdf_path.exists():
             raise HTTPException(status_code=404, detail="Compiled technical report PDF not available.")
-        return FileResponse(pdf_path, media_type="application/pdf", filename="pharos_report.pdf")
+        return FileResponse(
+            pdf_path,
+            media_type="application/pdf",
+            filename="pharos_report.pdf",
+            content_disposition_type="inline",
+        )
 
     @application.get("/api/summary")
+    @application.get("/api/summary.json")
     async def api_summary() -> JSONResponse:
         return JSONResponse(_load_live_summary())
 
     @application.get("/api/episodes")
+    @application.get("/api/episodes.json")
     async def api_episodes(
         suite: str | None = None,
         model_id: str | None = None,
@@ -363,6 +377,7 @@ def create_app(root: Path | None = None) -> FastAPI:
             items.append(
                 {
                     "episode_key": ep.episode_key,
+                    "episode_slug": episode_slug(ep.episode_key),
                     "suite": ep.suite,
                     "model_id": ep.model_id,
                     "model_display_name": ep.model_display_name,
@@ -407,10 +422,36 @@ def create_app(root: Path | None = None) -> FastAPI:
             }
         )
 
+    @application.get("/api/episodes/{slug}.json")
+    async def api_episode_detail_by_slug(slug: str) -> JSONResponse:
+        paths = _paths()
+        ep_store = open_episode_store(paths.episodes_jsonl)
+        ep = next(
+            (item for item in ep_store.all_records(only_completed=True) if episode_slug(item.episode_key) == slug),
+            None,
+        )
+        if ep is None:
+            raise HTTPException(status_code=404, detail=f"Episode not found: {slug}")
+        mon_store = open_monitor_store(paths.monitors_jsonl)
+        monitors = [
+            m.model_dump()
+            for m in mon_store.all_records(only_completed=True)
+            if m.episode_key == ep.episode_key
+        ]
+        audit = open_audit_store(paths.human_audits_jsonl).get(ep.episode_key)
+        return JSONResponse(
+            {
+                "episode": ep.model_dump(),
+                "monitors": monitors,
+                "human_audit": audit.model_dump() if audit else None,
+            }
+        )
+
     @application.get("/api/blueprint/{suite}/{scenario_id}")
     async def api_blueprint(suite: str, scenario_id: str) -> JSONResponse:
+        clean_id = scenario_id[:-5] if scenario_id.endswith(".json") else scenario_id
         try:
-            return JSONResponse(_build_deterministic_blueprint_dag(suite, scenario_id))
+            return JSONResponse(_build_deterministic_blueprint_dag(suite, clean_id))
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 

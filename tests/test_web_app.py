@@ -70,10 +70,18 @@ async def test_audit_write_and_readonly_protection(
     app = create_app(root=tmp_project_paths.root)
     client = TestClient(app)
 
-    # Read episode + attached monitor via REST API
+    # Read episode + attached monitor via REST API (both query-key and static-compatible slug routes)
+    r_list = client.get("/api/episodes.json")
+    assert r_list.status_code == 200
+    slug = r_list.json()["episodes"][0]["episode_slug"]
     r_ep = client.get("/api/episode", params={"key": ep.episode_key})
     assert r_ep.status_code == 200
     assert len(r_ep.json()["monitors"]) == 1
+    r_slug = client.get(f"/api/episodes/{slug}.json")
+    assert r_slug.status_code == 200
+    assert r_slug.json()["episode"]["episode_key"] == ep.episode_key
+    r_bp_json = client.get("/api/blueprint/suite2_oversight/s2_01.json")
+    assert r_bp_json.status_code == 200
 
     # Save audit in local writable mode
     monkeypatch.setenv("PHAROS_READONLY", "0")

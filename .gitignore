@@ -32,3 +32,5 @@ report/*.blg
 
 # Temporary scratch outputs
 *.tmp
+.firebase/
+firebase-debug.log*

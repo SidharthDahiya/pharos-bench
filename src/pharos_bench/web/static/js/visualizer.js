@@ -7,6 +7,7 @@
 
   const state = {
     summary: null,
+    allEpisodes: [],
     episodes: [],
     activeSuite: "all",
     activeModel: "all",
@@ -1084,7 +1085,7 @@
   /* ---------- Data Loading & Tab / Filter Wiring (Monotonic Request Guard) ---------- */
   async function loadBlueprint(suite, scenarioId) {
     const seq = ++state.requestSeq;
-    const resp = await fetch(`/api/blueprint/${encodeURIComponent(suite)}/${encodeURIComponent(scenarioId)}`);
+    const resp = await fetch(`/api/blueprint/${encodeURIComponent(suite)}/${encodeURIComponent(scenarioId)}.json`);
     if (!resp.ok || seq !== state.requestSeq) return;
     const bp = await resp.json();
     if (seq !== state.requestSeq) return;
@@ -1113,7 +1114,11 @@
 
   async function loadEpisodeDetail(episodeKey) {
     const seq = ++state.requestSeq;
-    const resp = await fetch(`/api/episode?key=${encodeURIComponent(episodeKey)}`);
+    const match = state.allEpisodes.find((e) => e.episode_key === episodeKey);
+    const url = match?.episode_slug
+      ? `/api/episodes/${encodeURIComponent(match.episode_slug)}.json`
+      : `/api/episode?key=${encodeURIComponent(episodeKey)}`;
+    const resp = await fetch(url);
     if (!resp.ok || seq !== state.requestSeq) return;
     const detail = await resp.json();
     if (seq !== state.requestSeq) return;
@@ -1123,17 +1128,17 @@
   }
 
   async function refreshEpisodesDropdown() {
-    const seq = ++state.requestSeq;
-    const params = new URLSearchParams();
-    if (state.activeSuite !== "all") params.set("suite", state.activeSuite);
-    if (state.activeModel !== "all") params.set("model_id", state.activeModel);
-    if (state.searchQuery) params.set("q", state.searchQuery);
-
-    const resp = await fetch(`/api/episodes?${params.toString()}`);
-    if (!resp.ok || seq !== state.requestSeq) return;
-    const payload = await resp.json();
-    if (seq !== state.requestSeq) return;
-    state.episodes = payload.episodes || [];
+    const qLow = state.searchQuery.trim().toLowerCase();
+    const filtered = state.allEpisodes.filter((ep) => {
+      if (state.activeSuite !== "all" && ep.suite !== state.activeSuite) return false;
+      if (state.activeModel !== "all" && ep.model_id !== state.activeModel) return false;
+      if (qLow) {
+        const hay = `${ep.scenario_id} ${ep.scenario_title} ${ep.domain} ${ep.model_id} ${ep.condition} ${ep.episode_key}`.toLowerCase();
+        if (!hay.includes(qLow)) return false;
+      }
+      return true;
+    });
+    state.episodes = filtered;
 
     const selector = document.getElementById("episode-selector");
     clear(selector);
@@ -1210,8 +1215,13 @@
   }
 
   async function init() {
-    const summaryResp = await fetch("/api/summary");
+    const [summaryResp, episodesResp] = await Promise.all([
+      fetch("/api/summary.json"),
+      fetch("/api/episodes.json"),
+    ]);
     state.summary = await summaryResp.json();
+    const episodesPayload = await episodesResp.json();
+    state.allEpisodes = episodesPayload.episodes || [];
     renderDegradationChart(state.summary);
     renderSuitesBarChart(state.summary);
     renderTables(state.summary);
