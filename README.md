@@ -2,6 +2,11 @@
 
 **Multi-Agent Causal-Graph Simulator, Oversight Monitor Benchmark & Trace Forensics Lab**
 
+[![Live Observatory](https://img.shields.io/badge/Live_Observatory-Cloud_Run-0A42BC?style=flat-square)](https://swarm-glass-574075533538.asia-south1.run.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0A6F68?style=flat-square)](LICENSE)
+
+**Live Public Observatory (Read-Only · Zero API Keys):** https://swarm-glass-574075533538.asia-south1.run.app
+
 SwarmGlass pairs deterministic, acyclic **Ground-Truth Causal DAGs** with live multi-agent LLM execution traces across three tightly scoped AI safety suites — enabling objective, automated evaluation of collective herding cascades, multi-hop oversight monitor degradation, and leaked-grader peer contagion.
 
 ---
