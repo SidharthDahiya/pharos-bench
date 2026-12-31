@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="pharos-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C0E14"/>
+      <stop offset="100%" stop-color="#13224A"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="8.5" fill="url(#pharos-bg)"/>
+  <rect x="2" y="2" width="28" height="28" rx="8" stroke="#8EAFFF" stroke-opacity="0.28" stroke-width="1"/>
+  <!-- Pharos Option 1: Monolith Aperture centered inside app-icon tile -->
+  <g transform="translate(3.2 3.2) scale(0.8)">
+    <path d="M4.5 14.5V9.2L16 2.5L27.5 9.2L23.2 11.7L16 7.5L8.8 11.7V17L4.5 14.5Z" fill="#F6F8FD"/>
+    <path d="M27.5 17.5V22.8L16 29.5L4.5 22.8L8.8 20.3L16 24.5L23.2 20.3V15L27.5 17.5Z" fill="#F6F8FD"/>
+    <path d="M16 11.2L11.8 13.6V18.4L16 20.8V11.2Z" fill="#2F6BFF"/>
+    <path d="M16 11.2L20.2 13.6V18.4L16 20.8V11.2Z" fill="#8EAFFF"/>
+    <path d="M16 11.2L20.2 13.6L16 16L11.8 13.6L16 11.2Z" fill="#DCE8FF"/>
+  </g>
+</svg>
