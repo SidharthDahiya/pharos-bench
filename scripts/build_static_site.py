@@ -293,7 +293,7 @@ def build_static_site(root: Path, out_dir: Path) -> dict[str, Any]:
       <li><a href="/api/episodes.json">/api/episodes.json</a> — Compact index of all completed episodes (with lazy <code>episode_slug</code>)</li>
       <li><a href="/api/audits.json">/api/audits.json</a> — All qualitative trace-forensics records &amp; taxonomy</li>
       <li><a href="/api/audits/export">/api/audits/export</a> — Raw NDJSON download of <code>human_audits.jsonl</code></li>
-      <li><a href="/report/pharos_report.pdf">/report/pharos_report.pdf</a> — Compiled 7-page LaTeX technical report (PDF)</li>
+      <li><a href="/report/pharos_report.pdf" target="_blank" rel="noopener noreferrer">/report/pharos_report.pdf</a> — Compiled 7-page LaTeX technical report (PDF)</li>
       <li><a href="/api/health.json">/api/health.json</a> — Static health payload</li>
     </ul>
     <p style="margin-block-start: 2rem;"><a href="/" class="tr-btn tr-btn--dark">← Back to Observatory</a></p>

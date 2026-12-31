@@ -74,7 +74,7 @@
         ]
       },
       {
-        "source": "/report/*.pdf",
+        "source": "**/*.pdf",
         "headers": [
           {
             "key": "Content-Type",
@@ -82,7 +82,11 @@
           },
           {
             "key": "Content-Disposition",
-            "value": "inline"
+            "value": "inline; filename=\"pharos_report.pdf\""
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
           },
           {
             "key": "Cache-Control",
