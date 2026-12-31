@@ -647,6 +647,15 @@ figcaption code {
   background: #083599;
 }
 
+.tr-btn--report {
+  font-weight: 600;
+  box-shadow: 0 10px 24px -10px rgba(10, 66, 188, 0.55);
+}
+
+.tr-btn--report:hover {
+  box-shadow: 0 12px 28px -8px rgba(10, 66, 188, 0.68);
+}
+
 .tr-btn--soft {
   background: var(--tr-paper-2);
   color: var(--tr-ink);

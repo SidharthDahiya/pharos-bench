@@ -41,6 +41,16 @@
         <span>Explore Causal Graph Diff</span>
         <span class="tr-arrow" aria-hidden="true">→</span>
       </a>
+      <a href="/report/pharos_report.pdf" target="_blank" rel="noopener noreferrer" class="tr-btn tr-btn--cobalt tr-btn--lg tr-btn--report">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>Read Technical Report (PDF)</span>
+        <span class="tr-arrow" aria-hidden="true">↗</span>
+      </a>
       <a href="#benchmarks" class="tr-btn tr-btn--white tr-btn--lg">
         <span>Benchmark Results</span>
         <span class="tr-arrow" aria-hidden="true">→</span>
@@ -646,7 +656,13 @@ reviewer breakdown         → {{ summary.human_audits.n_human_audited }} human 
           <span class="tr-muted-clause">Generated directly from real logs.</span>
         </h2>
       </div>
-      <span class="tr-mono-pill">{{ summary.figures|length }} PNGs verified</span>
+      <div class="tr-head-actions">
+        <span class="tr-mono-pill">{{ summary.figures|length }} PNGs verified</span>
+        <a href="/report/pharos_report.pdf" target="_blank" rel="noopener noreferrer" class="tr-btn tr-btn--cobalt">
+          <span>Download Technical Report (PDF)</span>
+          <span class="tr-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
 
     <div class="tr-figures-grid">
@@ -739,6 +755,10 @@ reviewer breakdown         → {{ summary.human_audits.n_human_audited }} human 
       <a href="/audit" class="tr-btn tr-btn--dark tr-btn--lg">
         <span>Open Trace Audit Lab</span>
         <span class="tr-arrow" aria-hidden="true">→</span>
+      </a>
+      <a href="/report/pharos_report.pdf" target="_blank" rel="noopener noreferrer" class="tr-btn tr-btn--cobalt tr-btn--lg tr-btn--report">
+        <span>Read Technical Report (PDF)</span>
+        <span class="tr-arrow" aria-hidden="true">↗</span>
       </a>
       <a href="https://github.com/SidharthDahiya/pharos-bench" target="_blank" rel="noopener noreferrer" class="tr-btn tr-btn--white tr-btn--lg">
         <span>Explore on GitHub</span>

@@ -3,9 +3,11 @@
 **Multi-Agent Causal-Graph Simulator, Oversight Monitor Benchmark & Trace Forensics Lab**
 
 [![Live Observatory](https://img.shields.io/badge/Live_Observatory-Cloud_Run-0A42BC?style=flat-square)](https://pharos-bench-574075533538.asia-south1.run.app)
+[![Technical Report PDF](https://img.shields.io/badge/Technical_Report-PDF_(7_pp.)-0C0E14?style=flat-square)](https://pharos-bench-574075533538.asia-south1.run.app/report/pharos_report.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0A6F68?style=flat-square)](LICENSE)
 
-**Live Public Observatory (Read-Only · Zero API Keys):** https://pharos-bench-574075533538.asia-south1.run.app
+- **Live Public Observatory (Read-Only · Zero API Keys):** https://pharos-bench-574075533538.asia-south1.run.app
+- **Technical Report (PDF):** https://pharos-bench-574075533538.asia-south1.run.app/report/pharos_report.pdf
 
 Pharos pairs deterministic, acyclic **Ground-Truth Causal DAGs** with live multi-agent LLM execution traces across three tightly scoped AI safety suites — enabling objective, automated evaluation of sequential herding under context compaction, multi-hop oversight monitor scaling & token efficiency, and leaked-grader score-seeking vs. defensive warning propagation.
 

@@ -29,6 +29,8 @@ def test_visualizer_empty_state_and_blueprint_endpoints(tmp_project_paths, monke
     assert "Pharos" in r_home.text
     assert "Pre-Sweep Mode" in r_home.text
     assert "logo_1_aperture.svg" in r_home.text
+    assert "/report/pharos_report.pdf" in r_home.text
+    assert "Read Technical Report (PDF)" in r_home.text
 
     r_logos_prod = client.get("/logos")
     assert r_logos_prod.status_code == 404
