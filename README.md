@@ -5,8 +5,9 @@
 <h1 align="center">Pharos</h1>
 <p align="center"><i>Multi-Agent Causal-Graph Simulator, Oversight Monitor Benchmark &amp; Trace Forensics Lab — tracing collective failure chains across LLM agent swarms with deterministic Ground-Truth DAGs.</i></p>
 
-**Live Observatory:** https://pharos-bench.web.app  
-**Technical Report (PDF):** https://pharos-bench.web.app/report/pharos_report.pdf ([LaTeX source](report/pharos_report.tex)) · **HuggingFace Parquet Export:** [`exports/hf_dataset/`](exports/hf_dataset/)
+- **Live Observatory:** https://pharos-bench.web.app
+- **Technical Report (PDF):** https://pharos-bench.web.app/report/pharos_report.pdf ([LaTeX source](report/pharos_report.tex))
+- **Dataset Export (HuggingFace Parquet / JSONL):** [`exports/hf_dataset/`](exports/hf_dataset/)
 
 Pharos pairs deterministic, acyclic **Ground-Truth Causal DAGs** with live multi-agent LLM execution traces across three tightly scoped AI safety suites — enabling objective, automated evaluation of sequential herding under context compaction, multi-hop oversight monitor scaling & token efficiency, and leaked-grader score-seeking vs. defensive warning propagation.
 
