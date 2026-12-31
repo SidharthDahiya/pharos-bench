@@ -6,7 +6,7 @@
 [![Technical Report PDF](https://img.shields.io/badge/Technical_Report-PDF_(7_pp.)-0C0E14?style=flat-square)](https://pharos-bench.web.app/report/pharos_report.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0A6F68?style=flat-square)](LICENSE)
 
-- **Live Public Observatory (Google Cloud Firebase CDN · 0ms Cold Start · Zero API Keys):** https://pharos-bench.web.app
+- **Live Observatory:** https://pharos-bench.web.app
 - **Technical Report (PDF):** https://pharos-bench.web.app/report/pharos_report.pdf
 
 Pharos pairs deterministic, acyclic **Ground-Truth Causal DAGs** with live multi-agent LLM execution traces across three tightly scoped AI safety suites — enabling objective, automated evaluation of sequential herding under context compaction, multi-hop oversight monitor scaling & token efficiency, and leaked-grader score-seeking vs. defensive warning propagation.
