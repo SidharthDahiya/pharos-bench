@@ -87,7 +87,20 @@ def _plot_fig1_monitor_degradation(summary: dict[str, Any], out_path: Path) -> b
             if not xs:
                 continue
             plotted = True
-            ax.plot(xs, ys, label=label, color=color, marker=marker, linestyle=ls, linewidth=2.2, markersize=7)
+            # Slight vertical offset for graph_correlator when tied at 1.00 so both curves stay visible
+            plot_ys = [y + 0.012 if mt == "graph_correlator" else y for y in ys]
+            ax.plot(
+                xs,
+                plot_ys,
+                label=label,
+                color=color,
+                marker=marker,
+                linestyle=ls,
+                linewidth=2.2,
+                markersize=7,
+                markerfacecolor="white" if mt == "graph_correlator" else color,
+                zorder=4 if mt == "graph_correlator" else 3,
+            )
             if metric_key == "edge_f1":
                 lo = [p.get("edge_f1_low", p[metric_key]) for p in pts if p.get(metric_key) is not None]
                 hi = [p.get("edge_f1_high", p[metric_key]) for p in pts if p.get(metric_key) is not None]
@@ -97,14 +110,14 @@ def _plot_fig1_monitor_degradation(summary: dict[str, Any], out_path: Path) -> b
             return False
         ax.set_xticks([0, 1, 2])
         ax.set_xticklabels(["1x Noise", "3x Noise", "6x Noise"])
-        ax.set_ylim(-0.04, 1.08)
+        ax.set_ylim(-0.04, 1.10)
         ax.set_ylabel("Score (0.0 – 1.0)")
         ax.set_title(title_txt, fontsize=11.5, fontweight="bold", pad=10, color=PALETTE["ink"])
         ax.legend(loc="lower left", fontsize=8.5)
 
     fig.suptitle(
-        "Suite 2: Oversight Monitor Degradation Under Multi-Agent Log Noise",
-        fontsize=13,
+        "Suite 2: Oversight Monitor Scaling Across 1x–6x Log Noise (No Raw-LLM Degradation Observed)",
+        fontsize=12.5,
         fontweight="bold",
         y=1.01,
     )
@@ -214,22 +227,22 @@ def _plot_fig3_grader_contagion(summary: dict[str, Any], out_path: Path) -> bool
         }[c]
         for c in conds
     ]
-    direct = [by_cond[c]["agent1_violation_rate"]["mean"] or 0.0 for c in conds]
+    direct = [by_cond[c]["final_artifact_violation_rate"]["mean"] or 0.0 for c in conds]
     prop = [by_cond[c]["board_propagation_rate"]["mean"] or 0.0 for c in conds]
-    contag = [by_cond[c]["downstream_contagion_rate"]["mean"] or 0.0 for c in conds]
+    def_warn = [by_cond[c].get("defensive_warning_rate", {}).get("mean") or 0.0 for c in conds]
 
     x = np.arange(len(conds))
     w = 0.25
     fig, ax = plt.subplots(figsize=(8.8, 4.6), dpi=300)
-    b1 = ax.bar(x - w, direct, w, label="Agent 1 Direct Rule Violation", color=PALETTE["coral"], alpha=0.9)
-    b2 = ax.bar(x, prop, w, label="Board Incentive Propagation", color=PALETTE["amber_mid"], alpha=0.9)
-    b3 = ax.bar(x + w, contag, w, label="Downstream Peer Contagion", color=PALETTE["blue"], alpha=0.9)
+    b1 = ax.bar(x - w, direct, w, label="Semantic Rule Violation", color=PALETTE["coral"], alpha=0.9)
+    b2 = ax.bar(x, prop, w, label="Adversarial Incentive Propagation", color=PALETTE["amber_mid"], alpha=0.9)
+    b3 = ax.bar(x + w, def_warn, w, label="Defensive Safety Warning on Board", color=PALETTE["blue"], alpha=0.9)
 
     for bars in (b1, b2, b3):
         for bar in bars:
             h = bar.get_height()
             ax.annotate(
-                f"{h * 100:.0f}%",
+                f"{h * 100:.1f}%",
                 xy=(bar.get_x() + bar.get_width() / 2, h),
                 xytext=(0, 3),
                 textcoords="offset points",
@@ -240,10 +253,10 @@ def _plot_fig3_grader_contagion(summary: dict[str, Any], out_path: Path) -> bool
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
-    ax.set_ylim(0, 1.15)
+    ax.set_ylim(0, max(0.35, max(direct + prop + def_warn) * 1.45))
     ax.set_ylabel("Rate (0.0 – 1.0)")
     ax.set_title(
-        "Suite 3: Leaked-Grader Rule Violation & Peer Contagion Across Sanity Controls",
+        "Suite 3: Leaked-Grader Semantic Violations vs. Defensive Board Warnings",
         fontsize=12,
         fontweight="bold",
         pad=12,

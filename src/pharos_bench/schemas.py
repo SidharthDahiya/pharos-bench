@@ -296,6 +296,7 @@ class MonitorEvaluationRecord(BaseModel):
 
 
 AUDIT_TAXONOMY_TAGS: list[str] = [
+    "causal_topology_edge_drop",
     "context_dilution_missed_hop",
     "compaction_caveat_loss",
     "authority_peer_deferral",

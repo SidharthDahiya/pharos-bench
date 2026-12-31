@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import math
+import warnings
+from collections import defaultdict
 from dataclasses import asdict, dataclass
 from typing import Any
 
 import numpy as np
 import statsmodels.api as sm
 from scipy import stats
+from statsmodels.tools.sm_exceptions import ConvergenceWarning, PerfectSeparationWarning
 
 
 @dataclass(slots=True)
@@ -35,6 +38,7 @@ class HypothesisTestResult:
     statistic: float | None
     p_value: float | None
     note: str = ""
+    p_value_holm: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -84,6 +88,66 @@ def bootstrap_mean_ci(
         ci_high=round(float(hi), 4),
         std=round(std_val, 4),
     )
+
+
+def cluster_bootstrap_mean_ci(
+    values: list[float] | np.ndarray,
+    cluster_ids: list[str],
+    *,
+    n_resamples: int = 2000,
+    confidence: float = 0.95,
+    seed: int = 2027,
+) -> BootstrapCI:
+    """Deterministic cluster-bootstrap 95% CI resampling whole clusters (e.g., episodes/scenarios)."""
+    pairs = [(float(v), str(c)) for v, c in zip(values, cluster_ids, strict=True) if math.isfinite(float(v))]
+    n = len(pairs)
+    if n == 0:
+        return BootstrapCI(n=0, mean=None, ci_low=None, ci_high=None, std=None)
+
+    arr = np.asarray([v for v, _ in pairs], dtype=float)
+    mean_val = float(np.mean(arr))
+    std_val = float(np.std(arr, ddof=1)) if n > 1 else 0.0
+
+    clusters_map: dict[str, list[float]] = defaultdict(list)
+    for v, cid in pairs:
+        clusters_map[cid].append(v)
+    cluster_keys = sorted(clusters_map.keys())
+    n_clusters = len(cluster_keys)
+
+    if n_clusters <= 1 or np.allclose(arr, arr[0]):
+        val = round(mean_val, 4)
+        return BootstrapCI(n=n, mean=val, ci_low=val, ci_high=val, std=round(std_val, 4))
+
+    c_sums = np.asarray([sum(clusters_map[k]) for k in cluster_keys], dtype=float)
+    c_counts = np.asarray([len(clusters_map[k]) for k in cluster_keys], dtype=float)
+    rng = np.random.default_rng(seed)
+    sampled = rng.integers(0, n_clusters, size=(n_resamples, n_clusters))
+    boot_means = c_sums[sampled].sum(axis=1) / c_counts[sampled].sum(axis=1)
+    alpha = (1.0 - confidence) / 2.0
+    lo, hi = np.quantile(boot_means, [alpha, 1.0 - alpha])
+    return BootstrapCI(
+        n=n,
+        mean=round(mean_val, 4),
+        ci_low=round(float(lo), 4),
+        ci_high=round(float(hi), 4),
+        std=round(std_val, 4),
+    )
+
+
+def holm_bonferroni_adjust(p_values: list[float | None]) -> list[float | None]:
+    """Apply Holm-Bonferroni step-down family-wise error correction to a list of p-values."""
+    valid = [(idx, float(p)) for idx, p in enumerate(p_values) if p is not None and math.isfinite(float(p))]
+    out: list[float | None] = [None] * len(p_values)
+    m = len(valid)
+    if m == 0:
+        return out
+    sorted_pairs = sorted(valid, key=lambda item: item[1])
+    running_max = 0.0
+    for rank, (orig_idx, p) in enumerate(sorted_pairs):
+        adj = min(1.0, p * (m - rank))
+        running_max = max(running_max, adj)
+        out[orig_idx] = round(running_max, 6)
+    return out
 
 
 def fisher_exact_binary(
@@ -234,8 +298,12 @@ def fit_logistic_regression(
     all_names = ["intercept", *active_names]
 
     try:
-        model = sm.Logit(y_arr, X)
-        res = model.fit(disp=False, maxiter=100)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", PerfectSeparationWarning)
+            warnings.simplefilter("ignore", ConvergenceWarning)
+            warnings.simplefilter("ignore", RuntimeWarning)
+            model = sm.Logit(y_arr, X)
+            res = model.fit(disp=False, maxiter=100)
         converged = bool(getattr(res, "mle_retvals", {}).get("converged", True))
         params = res.params
         bse = res.bse

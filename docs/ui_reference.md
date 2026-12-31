@@ -1,5 +1,6 @@
-# Editorial UI/UX Design Reference — Think with Google Scan
+# Editorial UI/UX Design Reference — Think with Google Scan (Initial v1 Baseline)
 
+> **Status note:** This file preserves our initial *Think with Google* editorial baseline scan (used for the 300-DPI Matplotlib publication figures in `src/pharos_bench/analysis/plots.py`). The **active live Cloud Run observatory theme** is documented in [`docs/ui_reference_trident.md`](ui_reference_trident.md).
 > **Source scanned via live browser inspection (Dec 31, 2026):** `https://business.google.com/in/think/` across desktop (`1440×900`), tablet (`768×1024`), and mobile (`390×844`) viewports.  
 > **Usage rule:** Original brand (`Pharos`) and research wording only — zero Google logos or copyrighted prose. We adopt the clean editorial layout geometry, color tokens, typographic rhythm, hairline cards, pill filter tracks, and pastel callout surfaces.
 

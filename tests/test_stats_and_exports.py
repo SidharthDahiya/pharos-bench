@@ -14,6 +14,7 @@ from pharos_bench.analysis import (
     mcnemar_paired_test,
     run_analysis_pipeline,
 )
+from pharos_bench.analysis.stats import cluster_bootstrap_mean_ci, holm_bonferroni_adjust
 from pharos_bench.checkpoint import open_audit_store, open_episode_store, open_monitor_store
 from pharos_bench.export import export_hf_dataset, generate_latex_report
 from pharos_bench.monitors import run_graph_correlator, run_hybrid_monitor, run_llm_monitor_raw
@@ -40,6 +41,13 @@ def test_stats_primitives_and_separation_safety() -> None:
 
     mc_res = mcnemar_paired_test([1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1], comparison="b vs a")
     assert mc_res.p_value is not None and mc_res.p_value < 0.05
+
+    # Cluster bootstrap & Holm-Bonferroni correction
+    c_ci = cluster_bootstrap_mean_ci([0.0, 0.0, 1.0, 1.0], ["ep1", "ep1", "ep2", "ep2"])
+    assert c_ci.n == 4
+    assert c_ci.mean == pytest.approx(0.5, abs=1e-4)
+    holm = holm_bonferroni_adjust([0.01, 0.04, 0.20])
+    assert holm == [0.03, 0.08, 0.2]
 
     # Complete separation logistic regression must fail cleanly without NaN/Inf
     sep_logit = fit_logistic_regression(
@@ -142,6 +150,8 @@ async def test_full_analysis_plots_hf_export_and_latex_pipeline(
 
     tex_path = generate_latex_report(tmp_project_paths, summary=summary)
     tex_txt = tex_path.read_text(encoding="utf-8")
-    assert "[HUMAN ANALYSIS]" in tex_txt
+    assert "Limitations and Threats to Validity" in tex_txt
+    assert "Add your personal" not in tex_txt
+    assert "Author reflection and sign-off" not in tex_txt
     assert "fig1_monitor_degradation.png" in tex_txt
     assert "4" in tex_txt

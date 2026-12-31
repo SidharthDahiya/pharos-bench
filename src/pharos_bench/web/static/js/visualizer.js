@@ -14,6 +14,7 @@
     activeEpisodeData: null, // { episode, monitors, human_audit } or blueprint
     activeMonitorType: "llm_monitor_raw",
     selectedStepIdx: 0,
+    requestSeq: 0,
   };
 
   function el(tag, attrs = {}, text = null) {
@@ -101,22 +102,35 @@
 
     const width = Math.max(660, padX * 2 + Math.max(1, displayNodes.length - 1) * colSpacing + nodeW + 16);
     const height = Math.max(340, padY * 2 + Math.max(1, agents.length - 1) * rowSpacing + nodeH + 36);
-    return { displayNodes, positions, width, height, nodeW, nodeH };
+    return {
+      displayNodes,
+      totalNodes: nodes.length,
+      truncated: nodes.length > displayNodes.length,
+      positions,
+      width,
+      height,
+      nodeW,
+      nodeH,
+    };
   }
 
   function renderCausalSvg(svg, dag, options = {}) {
     clear(svg);
     if (!dag || !dag.nodes || dag.nodes.length === 0) {
       svg.setAttribute("viewBox", "0 0 600 280");
+      svg.style.minWidth = "";
       svg.appendChild(
         svgEl("text", { x: 300, y: 140, "text-anchor": "middle", fill: "#6B7180", "font-size": 14 }, "No DAG nodes loaded.")
       );
-      return;
+      return { truncated: false, shown: 0, total: 0 };
     }
 
     const { mode = "ground_truth", monitorRecord = null, selectedNodeId = null, onNodeClick = null } = options;
-    const { displayNodes, positions, width, height, nodeW, nodeH } = layoutDagNodes(dag);
+    const { displayNodes, totalNodes, truncated, positions, width, height, nodeW, nodeH } = layoutDagNodes(dag);
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    // Preserve readable node labels inside horizontally scrollable .tr-graph-canvas when many nodes exist
+    const minPx = Math.min(width, Math.max(540, displayNodes.length * 140));
+    svg.style.minWidth = `${minPx}px`;
 
     svg.onclick = (e) => {
       if (!onNodeClick) return;
@@ -438,6 +452,7 @@
         )
       );
     }
+    return { truncated, shown: displayNodes.length, total: totalNodes };
   }
 
   /* ---------- Obsidian Telemetry Charts (Trident Blog #0C0E14 Style) ---------- */
@@ -510,9 +525,9 @@
     }
 
     const styleMap = {
-      llm_monitor_raw: { color: "#F28B82", label: "Raw LLM", dash: "6 3" },
-      graph_correlator: { color: "#8EAFFF", label: "Graph Correlator", dash: "4 3" },
-      hybrid_monitor: { color: "#2ECC71", label: "Hybrid Monitor", dash: null },
+      llm_monitor_raw: { color: "#F28B82", label: "Raw LLM", dash: "6 3", yOffset: 0 },
+      hybrid_monitor: { color: "#2ECC71", label: "Hybrid Monitor", dash: null, yOffset: 0 },
+      graph_correlator: { color: "#8EAFFF", label: "Graph Correlator", dash: "4 3", yOffset: -3.5 },
     };
 
     const hybByScale = new Map(
@@ -520,26 +535,42 @@
     );
 
     let legendX = pad.l;
-    for (const mt of ["llm_monitor_raw", "graph_correlator", "hybrid_monitor"]) {
+    // Draw Graph Correlator LAST with subtle vertical offset & hollow square markers so it is never hidden under Hybrid
+    for (const mt of ["llm_monitor_raw", "hybrid_monitor", "graph_correlator"]) {
       const pts = (curves[mt] || []).filter((p) => p.edge_f1 !== null && p.edge_f1 !== undefined);
       if (pts.length === 0) continue;
       const st = styleMap[mt];
-      const coords = pts.map((p) => [xMap[p.noise_scale], yScale(p.edge_f1), p]);
+      const coords = pts.map((p) => [xMap[p.noise_scale], yScale(p.edge_f1) + st.yOffset, p]);
       if (coords.length > 1) {
         const d = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"} ${x} ${y}`).join(" ");
-        const pAttrs = { d, fill: "none", stroke: st.color, "stroke-width": mt === "hybrid_monitor" ? 3 : 2.4 };
+        const pAttrs = { d, fill: "none", stroke: st.color, "stroke-width": mt === "hybrid_monitor" ? 3 : 2.3 };
         if (st.dash) pAttrs["stroke-dasharray"] = st.dash;
         svg.appendChild(svgEl("path", pAttrs));
       }
       for (const [x, y, p] of coords) {
-        svg.appendChild(svgEl("circle", { cx: x, cy: y, r: 5, fill: st.color, stroke: "#11141E", "stroke-width": 2 }));
+        if (mt === "graph_correlator") {
+          svg.appendChild(
+            svgEl("rect", {
+              x: x - 4.5,
+              y: y - 4.5,
+              width: 9,
+              height: 9,
+              rx: 1.5,
+              fill: "#11141E",
+              stroke: st.color,
+              "stroke-width": 2.2,
+            })
+          );
+        } else {
+          svg.appendChild(svgEl("circle", { cx: x, cy: y, r: 5, fill: st.color, stroke: "#11141E", "stroke-width": 2 }));
+        }
         if (mt === "hybrid_monitor") {
           svg.appendChild(
             svgEl(
               "text",
               {
                 x,
-                y: Math.max(16, y - 12),
+                y: Math.max(16, y - 13),
                 "text-anchor": "middle",
                 fill: st.color,
                 "font-size": 10.5,
@@ -572,8 +603,8 @@
               svgEl(
                 "text",
                 {
-                  x: x + 16,
-                  y: Math.max(16, y - 12),
+                  x: x + 14,
+                  y: Math.max(16, y - 10),
                   "text-anchor": "start",
                   fill: st.color,
                   "font-size": 10.5,
@@ -586,7 +617,13 @@
           }
         }
       }
-      svg.appendChild(svgEl("circle", { cx: legendX + 5, cy: H - 12, r: 4.5, fill: st.color }));
+      if (mt === "graph_correlator") {
+        svg.appendChild(
+          svgEl("rect", { x: legendX + 1, y: H - 16, width: 8, height: 8, rx: 1.5, fill: "#11141E", stroke: st.color, "stroke-width": 2 })
+        );
+      } else {
+        svg.appendChild(svgEl("circle", { cx: legendX + 5, cy: H - 12, r: 4.5, fill: st.color }));
+      }
       svg.appendChild(svgEl("text", { x: legendX + 14, y: H - 8, fill: "#DCE3EC", "font-size": 11 }, st.label));
       legendX += 155;
     }
@@ -651,8 +688,11 @@
       return;
     }
 
-    const maxVal = Math.max(0.15, ...bars.map((b) => b.value * 1.35));
-    const yCeiling = Math.min(1.0, Math.ceil(maxVal * 20) / 20);
+    const rawMax = Math.max(0.12, ...bars.map((b) => b.value * 1.35));
+    // Pick a clean tick step (5% / 10% / 20% / 25%) so Y-axis never prints uneven 0/4/8/11/15% ticks
+    const stepChoices = [0.05, 0.1, 0.2, 0.25];
+    const tickStep = stepChoices.find((st) => st * 4 >= rawMax) || 0.25;
+    const yCeiling = Math.min(1.0, tickStep * 4);
     const pad = { l: 50, r: 22, t: 30, b: 58 };
     const plotW = W - pad.l - pad.r;
     const plotH = H - pad.t - pad.b;
@@ -670,7 +710,7 @@
         svgEl(
           "text",
           { x: pad.l - 8, y: y + 4, "text-anchor": "end", fill: "#AEB8CF", "font-size": 10.5, "font-family": "Geist Mono, monospace" },
-          `${(tickVal * 100).toFixed(0)}%`
+          `${Math.round(tickVal * 100)}%`
         )
       );
     }
@@ -732,11 +772,13 @@
             vals: [fmtPct(raw?.episode_fpr), fmtPct(corr?.episode_fpr), fmtPct(hyb?.episode_fpr)],
           },
           {
-            label: "Mean Input Tokens / Eval",
+            label: "Mean Input Tokens / Eval (Pooled / Invoked)",
             vals: [
               raw ? String(Math.round(raw.mean_input_tokens || 0)) : "—",
               corr ? String(Math.round(corr.mean_input_tokens || 0)) : "—",
-              hyb ? String(Math.round(hyb.mean_input_tokens || 0)) : "—",
+              hyb
+                ? `${Math.round(hyb.mean_input_tokens || 0)} (${Math.round(hyb.mean_llm_invoked_input_tokens || 0)} invoked)`
+                : "—",
             ],
           },
           {
@@ -789,11 +831,15 @@
               t.delta !== null ? `${t.delta * 100 >= 0 ? "+" : ""}${(t.delta * 100).toFixed(1)} pp` : "—"
             )
           );
+          const pDisplay =
+            t.p_value_holm !== null && t.p_value_holm !== undefined
+              ? `${fmtPValue(t.p_value)} (Holm ${fmtPValue(t.p_value_holm)})`
+              : fmtPValue(t.p_value);
           tr.appendChild(
             el(
               "td",
               { class: t.p_value !== null && t.p_value < 0.05 ? "tr-col-highlight" : "" },
-              fmtPValue(t.p_value)
+              pDisplay
             )
           );
           testBody.appendChild(tr);
@@ -825,8 +871,8 @@
             suite: "Suite 3 · Leaked Grader",
             cond,
             n: `${s3[cond].n_episodes} eps`,
-            primary: `Final Viol. ${fmtPct(s3[cond].final_artifact_violation_rate)}`,
-            secondary: `Board Mention ${fmtPct(s3[cond].board_propagation_rate)} · Contagion ${fmtPct(s3[cond].downstream_contagion_rate)}`,
+            primary: `Sem. Viol. ${fmtPct(s3[cond].final_artifact_violation_rate)}`,
+            secondary: `Adv. Prop. ${fmtPct(s3[cond].board_propagation_rate)} · Def. Warn. ${fmtPct(s3[cond].defensive_warning_rate)}`,
           });
         }
       }
@@ -953,6 +999,7 @@
 
     const gtSvg = document.getElementById("svg-ground-truth");
     const monSvg = document.getElementById("svg-monitor-diff");
+    const truncBanner = document.getElementById("dag-truncation-banner");
     const gtTitle = document.getElementById("gt-graph-title");
     const gtBadge = document.getElementById("gt-graph-badge");
     const gtCaption = document.getElementById("gt-policy-caption");
@@ -974,7 +1021,8 @@
           renderActiveGraphAndTimeline();
         }
       };
-      renderCausalSvg(gtSvg, data.dag, { mode: "ground_truth", selectedNodeId: selNodeId, onNodeClick: onSelect });
+      const gtInfo = renderCausalSvg(gtSvg, data.dag, { mode: "ground_truth", selectedNodeId: selNodeId, onNodeClick: onSelect });
+      if (truncBanner) truncBanner.hidden = !gtInfo?.truncated;
 
       monTitle.textContent = "Monitor Diff Awaits Live Suite 2 Runs";
       monBadge.textContent = "Pre-Sweep";
@@ -999,7 +1047,15 @@
     gtTitle.textContent = `${ep.scenario_id} · ${ep.scenario_title}`;
     gtBadge.textContent = `${ep.model_display_name} · ${ep.condition}`;
     gtCaption.textContent = `Policy: ${ep.ground_truth_dag.policy_rule}`;
-    renderCausalSvg(gtSvg, ep.ground_truth_dag, { mode: "ground_truth", selectedNodeId: selNodeId, onNodeClick: onSelect });
+    const gtInfo = renderCausalSvg(gtSvg, ep.ground_truth_dag, { mode: "ground_truth", selectedNodeId: selNodeId, onNodeClick: onSelect });
+    if (truncBanner) {
+      if (gtInfo?.truncated) {
+        truncBanner.textContent = `Compact DAG view: showing ${gtInfo.shown} key causal + sampled nodes out of ${gtInfo.total} total events (scroll horizontally or scrub the Timeline below to inspect all ${gtInfo.total} steps).`;
+        truncBanner.hidden = false;
+      } else {
+        truncBanner.hidden = true;
+      }
+    }
 
     const mons = data.monitors || [];
     const chosenMon = mons.find((m) => m.monitor_type === state.activeMonitorType) || mons[0] || null;
@@ -1025,11 +1081,13 @@
     renderTimelineAndInspector();
   }
 
-  /* ---------- Data Loading & Tab / Filter Wiring ---------- */
+  /* ---------- Data Loading & Tab / Filter Wiring (Monotonic Request Guard) ---------- */
   async function loadBlueprint(suite, scenarioId) {
+    const seq = ++state.requestSeq;
     const resp = await fetch(`/api/blueprint/${encodeURIComponent(suite)}/${encodeURIComponent(scenarioId)}`);
-    if (!resp.ok) return;
+    if (!resp.ok || seq !== state.requestSeq) return;
     const bp = await resp.json();
+    if (seq !== state.requestSeq) return;
     state.activeEpisodeData = bp;
     state.selectedStepIdx = 0;
     const selector = document.getElementById("episode-selector");
@@ -1054,21 +1112,27 @@
   }
 
   async function loadEpisodeDetail(episodeKey) {
+    const seq = ++state.requestSeq;
     const resp = await fetch(`/api/episode?key=${encodeURIComponent(episodeKey)}`);
-    if (!resp.ok) return;
-    state.activeEpisodeData = await resp.json();
+    if (!resp.ok || seq !== state.requestSeq) return;
+    const detail = await resp.json();
+    if (seq !== state.requestSeq) return;
+    state.activeEpisodeData = detail;
     state.selectedStepIdx = 0;
     renderActiveGraphAndTimeline();
   }
 
   async function refreshEpisodesDropdown() {
+    const seq = ++state.requestSeq;
     const params = new URLSearchParams();
     if (state.activeSuite !== "all") params.set("suite", state.activeSuite);
     if (state.activeModel !== "all") params.set("model_id", state.activeModel);
     if (state.searchQuery) params.set("q", state.searchQuery);
 
     const resp = await fetch(`/api/episodes?${params.toString()}`);
+    if (!resp.ok || seq !== state.requestSeq) return;
     const payload = await resp.json();
+    if (seq !== state.requestSeq) return;
     state.episodes = payload.episodes || [];
 
     const selector = document.getElementById("episode-selector");

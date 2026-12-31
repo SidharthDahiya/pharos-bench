@@ -7,6 +7,7 @@ When `PHAROS_READONLY=1` (Cloud Run production mode), audit write endpoints retu
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -201,22 +202,53 @@ def create_app(root: Path | None = None) -> FastAPI:
     def _paths() -> ProjectPaths:
         return ProjectPaths.from_root(root)
 
+    summary_cache: dict[str, Any] = {"sig": None, "data": None}
+
+    def _file_sig(p: Path) -> tuple[bool, int, int]:
+        if not p.exists():
+            return (False, 0, 0)
+        st = p.stat()
+        return (True, st.st_mtime_ns, st.st_size)
+
     def _load_live_summary() -> dict[str, Any]:
         paths = _paths()
-        episodes = open_episode_store(paths.episodes_jsonl).all_records(only_completed=True)
-        monitors = open_monitor_store(paths.monitors_jsonl).all_records(only_completed=True)
-        audits = open_audit_store(paths.human_audits_jsonl).all_records(only_completed=False)
-        if paths.summary_json.exists() and not episodes:
-            # Even if summary exists on disk, ensure it reflects live stores cleanly
+        figs = sorted(p.name for p in paths.figures_dir.glob("*.png")) if paths.figures_dir.exists() else []
+        sig = (
+            _file_sig(paths.episodes_jsonl),
+            _file_sig(paths.monitors_jsonl),
+            _file_sig(paths.human_audits_jsonl),
+            _file_sig(paths.summary_json),
+            tuple(figs),
+            is_readonly_mode(),
+        )
+        if summary_cache["sig"] == sig and summary_cache["data"] is not None:
+            return summary_cache["data"]
+
+        # Fast-path: serve precomputed artifacts/summary.json when present & fresher than JSONL stores
+        if paths.summary_json.exists():
             try:
-                cached = json.loads(paths.summary_json.read_text(encoding="utf-8"))
-                if cached.get("overview", {}).get("total_episodes", 0) == 0:
+                sum_mtime = paths.summary_json.stat().st_mtime_ns
+                raw_mtimes = [
+                    p.stat().st_mtime_ns
+                    for p in (paths.episodes_jsonl, paths.monitors_jsonl, paths.human_audits_jsonl)
+                    if p.exists()
+                ]
+                if is_readonly_mode() or not raw_mtimes or sum_mtime >= max(raw_mtimes):
+                    cached = json.loads(paths.summary_json.read_text(encoding="utf-8"))
+                    cached["figures"] = figs
+                    summary_cache["sig"] = sig
+                    summary_cache["data"] = cached
                     return cached
             except Exception:
                 pass
+
+        episodes = open_episode_store(paths.episodes_jsonl).all_records(only_completed=True)
+        monitors = open_monitor_store(paths.monitors_jsonl).all_records(only_completed=True)
+        audits = open_audit_store(paths.human_audits_jsonl).all_records(only_completed=False)
         summary = compute_full_summary(episodes, monitors, audits)
-        figs = sorted(p.name for p in paths.figures_dir.glob("*.png")) if paths.figures_dir.exists() else []
         summary["figures"] = figs
+        summary_cache["sig"] = sig
+        summary_cache["data"] = summary
         return summary
 
     @application.get("/healthz")
@@ -224,8 +256,10 @@ def create_app(root: Path | None = None) -> FastAPI:
         return {"status": "ok", "readonly": is_readonly_mode()}
 
     def _logo_variant(request: Request) -> int:
-        raw = request.query_params.get("logo", "1")
-        return int(raw) if raw in {"1", "2", "3", "4"} else 1
+        if os.environ.get("PHAROS_DEV") == "1":
+            raw = request.query_params.get("logo", "1")
+            return int(raw) if raw in {"1", "2", "3", "4"} else 1
+        return 1
 
     @application.get("/", response_class=HTMLResponse)
     async def explorer_page(request: Request) -> HTMLResponse:
@@ -258,6 +292,8 @@ def create_app(root: Path | None = None) -> FastAPI:
 
     @application.get("/logos", response_class=HTMLResponse)
     async def logos_page(request: Request) -> HTMLResponse:
+        if os.environ.get("PHAROS_DEV") != "1":
+            raise HTTPException(status_code=404, detail="Not Found")
         summary = _load_live_summary()
         return templates.TemplateResponse(
             request=request,
@@ -269,6 +305,13 @@ def create_app(root: Path | None = None) -> FastAPI:
                 "logo_id": _logo_variant(request),
             },
         )
+
+    @application.get("/report/pharos_report.pdf")
+    async def serve_report_pdf() -> FileResponse:
+        pdf_path = _paths().report_dir / "pharos_report.pdf"
+        if not pdf_path.exists():
+            raise HTTPException(status_code=404, detail="Compiled technical report PDF not available.")
+        return FileResponse(pdf_path, media_type="application/pdf", filename="pharos_report.pdf")
 
     @application.get("/api/summary")
     async def api_summary() -> JSONResponse:

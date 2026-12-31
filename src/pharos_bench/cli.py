@@ -188,7 +188,7 @@ def serve(
     readonly: Annotated[bool, typer.Option("--readonly", help="Disable write endpoints (Cloud Run production mode).")] = False,
     root: Annotated[Path | None, typer.Option("--root", help="Project root directory.")] = None,
 ) -> None:
-    """Launch the Think-with-Google-styled Causal-Graph Visualizer & Benchmark Explorer."""
+    """Launch the Pharos Interactive Causal-Graph Visualizer & Benchmark Observatory."""
     if root is not None:
         os.environ["PHAROS_ROOT"] = str(root.resolve())
     if readonly:

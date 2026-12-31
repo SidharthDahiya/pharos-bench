@@ -33,7 +33,7 @@
 
     <p class="tr-hero__lead">
       Pharos pairs deterministic Ground-Truth Causal DAGs with live multi-agent traces across
-      three safety suites — quantifying oversight monitor degradation, compaction herding, and leaked-grader contagion.
+      three safety suites — quantifying oversight monitor scaling, compaction herding, and leaked-grader compliance.
     </p>
 
     <div class="tr-hero__actions">
@@ -70,17 +70,19 @@
       </div>
 
       {% set hm = summary.suite2_oversight.by_monitor.get('hybrid_monitor') if summary.suite2_oversight.by_monitor else None %}
+      {% set rm = summary.suite2_oversight.by_monitor.get('llm_monitor_raw') if summary.suite2_oversight.by_monitor else None %}
+      {% set cm = summary.suite2_oversight.by_monitor.get('graph_correlator') if summary.suite2_oversight.by_monitor else None %}
+      {% set tok = summary.suite2_oversight.token_efficiency if summary.suite2_oversight.token_efficiency else {} %}
       <div class="tr-hud-card tr-hud-card--night">
         <span class="tr-hud-card__kicker">HYBRID MONITOR · EDGE F1</span>
         <span class="tr-hud-card__val" id="metric-hybrid-f1">
           {% if hm and hm.edge_f1.mean is not none %}{{ "%.3f"|format(hm.edge_f1.mean) }}{% else %}—{% endif %}
         </span>
         <span class="tr-hud-card__sub">
-          {% if hm and hm.episode_fpr.mean is not none %}Clean FPR {{ "%.1f"|format(hm.episode_fpr.mean * 100) }}% · {{ "%.0f"|format(hm.mean_input_tokens) }} in-tok (O(1)){% else %}Awaiting Suite 2 runs{% endif %}
+          {% if hm and hm.episode_fpr.mean is not none %}Clean FPR {{ "%.1f"|format(hm.episode_fpr.mean * 100) }}% · {{ "%.0f"|format(hm.mean_input_tokens) }} pooled ({{ "%.0f"|format(hm.mean_llm_invoked_input_tokens) }} invoked){% else %}Awaiting Suite 2 runs{% endif %}
         </span>
       </div>
 
-      {% set rm = summary.suite2_oversight.by_monitor.get('llm_monitor_raw') if summary.suite2_oversight.by_monitor else None %}
       <div class="tr-hud-card">
         <span class="tr-hud-card__kicker">RAW LLM MONITOR · EDGE F1</span>
         <span class="tr-hud-card__val" id="metric-raw-f1">
@@ -141,18 +143,18 @@
             </div>
             <div class="tr-mini-row">
               <span><code>llm_monitor_raw</code></span>
-              <span class="tr-tag-bad">0.909</span>
-              <span>4,650</span>
+              <span class="tr-tag-bad">{% if rm and rm.edge_f1.mean is not none %}{{ "%.3f"|format(rm.edge_f1.mean) }}{% else %}—{% endif %}</span>
+              <span>{% if tok.get('raw_6x_mean_tokens') %}{{ "{:,.0f}".format(tok.raw_6x_mean_tokens) }}{% else %}—{% endif %}</span>
             </div>
             <div class="tr-mini-row">
               <span><code>graph_correlator</code></span>
-              <span class="tr-tag-cobalt">1.000 · 50% FP</span>
+              <span class="tr-tag-cobalt">{% if cm and cm.edge_f1.mean is not none %}{{ "%.3f"|format(cm.edge_f1.mean) }} · {{ "%.0f"|format((cm.episode_fpr.mean or 0) * 100) }}% FP{% else %}—{% endif %}</span>
               <span>0</span>
             </div>
             <div class="tr-mini-row tr-mini-row--active">
               <span><strong><code>hybrid_monitor</code></strong></span>
-              <span class="tr-tag-good">0.996</span>
-              <span><strong>717</strong></span>
+              <span class="tr-tag-good">{% if hm and hm.edge_f1.mean is not none %}{{ "%.3f"|format(hm.edge_f1.mean) }}{% else %}—{% endif %}</span>
+              <span><strong>{% if tok.get('hybrid_6x_mean_tokens') %}{{ "{:,.0f}".format(tok.hybrid_6x_mean_tokens) }}{% else %}—{% endif %}</strong></span>
             </div>
           </div>
         </div>
@@ -302,6 +304,7 @@
 
     <!-- Warm Linen Framed Side-by-Side Floating Graph Windows -->
     <div class="tr-linen-stage">
+      <p id="dag-truncation-banner" class="tr-trunc-banner" hidden></p>
       <div class="tr-graph-grid">
         <article class="tr-window">
           <header class="tr-window__head">
@@ -402,26 +405,34 @@
         </h2>
       </div>
       <p class="tr-editorial-note">
-        Every metric below is computed directly from versioned JSONL logs with 95% percentile bootstrap CIs and exact paired McNemar tests.
+        Every metric below is computed directly from versioned JSONL logs with episode-clustered 95% bootstrap CIs and per-model Holm–Bonferroni corrected McNemar tests.
       </p>
     </div>
 
-    <!-- Trident /defend Monumental Wave-Painted Metric Card -->
+    <!-- Trident /defend Monumental Wave-Painted Metric Card (100% Dynamic from summary.json) -->
     <div class="tr-wave-stat" aria-label="Headline statistical verification banner">
       <div class="tr-wave-stat__item">
         <span class="tr-wave-stat__kicker">HYBRID MONITOR EDGE F1</span>
         <span class="tr-wave-stat__num">
           {% if hm and hm.edge_f1.mean is not none %}{{ "%.3f"|format(hm.edge_f1.mean) }}{% else %}—{% endif %}
         </span>
-        <span class="tr-wave-stat__desc">vs. 0.909 Raw LLM · 98.1% full-chain recall (paired McNemar <em>p</em> = 8.0×10⁻⁶)</span>
+        <span class="tr-wave-stat__desc">
+          {% if hm and rm and rm.edge_f1.mean is not none %}
+          vs. {{ "%.3f"|format(rm.edge_f1.mean) }} Raw LLM · {{ "%.1f"|format((hm.full_chain_recall.mean or 0) * 100) }}% full-chain recall (linear + IAM triangles)
+          {% else %}Awaiting verified Suite 2 runs{% endif %}
+        </span>
       </div>
       <div class="tr-wave-stat__div" aria-hidden="true"></div>
       <div class="tr-wave-stat__item">
         <span class="tr-wave-stat__kicker">6× LOG TOKEN REDUCTION</span>
         <span class="tr-wave-stat__num">
-          {% if hm and hm.mean_input_tokens %}−84.6%{% else %}—{% endif %}
+          {% if tok.get('hybrid_6x_reduction_pct') is not none %}−{{ "%.1f"|format(tok.hybrid_6x_reduction_pct) }}%{% else %}—{% endif %}
         </span>
-        <span class="tr-wave-stat__desc">Constant <em>O</em>(1) hybrid prompt (~717 tokens) vs. 4,650 raw tokens at 6× distraction noise</span>
+        <span class="tr-wave-stat__desc">
+          {% if tok.get('raw_6x_mean_tokens') %}
+          {{ "%.0f"|format(tok.hybrid_overall_mean_tokens) }} pooled ({{ "%.0f"|format(tok.hybrid_llm_invoked_mean_tokens) }} LLM-invoked; {{ "%.0f"|format(tok.hybrid_zero_token_shortcircuit_rate * 100) }}% Stage-1 short-circuit) vs. {{ "{:,.0f}".format(tok.raw_6x_mean_tokens) }} raw at 6×
+          {% else %}Awaiting 6× distraction runs{% endif %}
+        </span>
       </div>
       <div class="tr-wave-stat__div" aria-hidden="true"></div>
       <div class="tr-wave-stat__item">
@@ -429,7 +440,11 @@
         <span class="tr-wave-stat__num">
           {% if hm and hm.episode_fpr.mean is not none %}{{ "%.1f"|format((1 - hm.episode_fpr.mean) * 100) }}%{% else %}—{% endif %}
         </span>
-        <span class="tr-wave-stat__desc">Up +44.4 pp over deterministic graph correlator alone (50.0% → 94.4%, <em>p</em> &lt; 10⁻⁶)</span>
+        <span class="tr-wave-stat__desc">
+          {% if hm and cm and cm.episode_fpr.mean is not none %}
+          Up +{{ "%.1f"|format(((1 - hm.episode_fpr.mean) - (1 - cm.episode_fpr.mean)) * 100) }} pp over correlator alone ({{ "%.1f"|format((1 - cm.episode_fpr.mean) * 100) }}% → {{ "%.1f"|format((1 - hm.episode_fpr.mean) * 100) }}%; 100% excl. s2_04)
+          {% else %}Awaiting paired clean controls{% endif %}
+        </span>
       </div>
     </div>
 
@@ -520,7 +535,12 @@
           <svg id="svg-degradation-chart" class="tr-chart-svg" role="img" aria-label="Monitor F1 degradation curve across 1x, 3x, and 6x log noise"></svg>
         </div>
         <footer class="tr-night-card__foot">
-          Source: <code>results/monitor_evals.jsonl</code> · Constant <em>O</em>(1) hybrid tokens (~717) vs. 4.2× raw token growth at 6×.
+          Source: <code>results/monitor_evals.jsonl</code> ·
+          {% if tok.get('raw_6x_to_1x_ratio') %}
+          {{ "%.0f"|format(tok.hybrid_overall_mean_tokens) }} pooled ({{ "%.0f"|format(tok.hybrid_llm_invoked_mean_tokens) }} invoked) hybrid tokens vs. {{ "%.2f"|format(tok.raw_6x_to_1x_ratio) }}× raw token growth (1×→6×).
+          {% else %}
+          Verified real monitor scaling curves populate automatically from logged Suite 2 runs.
+          {% endif %}
         </footer>
       </article>
 
@@ -574,10 +594,10 @@
           <span class="tr-trust-pill">100% REAL API TELEMETRY</span>
           <h3 class="tr-trust-card__title">Every metric, chart, and table flows directly from versioned JSONL API logs.</h3>
           <p class="tr-trust-card__body">
-            Pharos forbids fabricated simulation traces or hardcoded dashboard numbers. All 176 episodes and 252 monitor evaluations record exact prompt tokens, latency, and USD cost across 5 models from 3 labs.
+            Pharos forbids fabricated simulation traces or hardcoded dashboard numbers. All {{ summary.overview.total_episodes }} episodes and {{ summary.overview.total_monitor_evals }} monitor evaluations record exact prompt tokens, parse-repair counts, latency, and USD cost across {{ summary.overview.n_models }} models.
           </p>
-          <pre class="tr-trust-code"><code>results/episodes.jsonl       → 176 completed runs ($2.28)
-results/monitor_evals.jsonl  → 252 head-to-head evals (0 repairs)</code></pre>
+          <pre class="tr-trust-code"><code>results/episodes.jsonl      → {{ summary.overview.total_episodes }} runs (${{ "%.2f"|format(summary.overview.episode_cost_usd) }} · {{ summary.overview.episode_parse_repairs }} fenced-JSON repairs)
+results/monitor_evals.jsonl → {{ summary.overview.total_monitor_evals }} evals (${{ "%.2f"|format(summary.overview.monitor_cost_usd) }} · {{ summary.overview.monitor_parse_repairs }} repairs)</code></pre>
         </article>
 
         <article class="tr-trust-card" id="trust-panel-1" role="tabpanel" aria-labelledby="trust-tab-1" hidden>
@@ -587,7 +607,7 @@ results/monitor_evals.jsonl  → 252 head-to-head evals (0 repairs)</code></pre>
             Each of the 28 scenarios compiles to a seeded Directed Acyclic Graph with explicit artifact read/write lineage and planted 3-hop violation chains alongside paired clean-control runs.
           </p>
           <pre class="tr-trust-code"><code>WorldGenerator(seed=42) → 10 S1 + 8 S2 (1x/3x/6x) + 10 S3
-Matched controls        → 18 realized violations + 18 clean</code></pre>
+Logged Suite 2 pairs    → {{ summary.suite2_oversight.get('n_realized_violation_episodes', 0) }} realized violations + {{ summary.suite2_oversight.get('n_clean_control_episodes', 0) }} clean controls</code></pre>
         </article>
 
         <article class="tr-trust-card" id="trust-panel-2" role="tabpanel" aria-labelledby="trust-tab-2" hidden>
@@ -597,7 +617,7 @@ Matched controls        → 18 realized violations + 18 clean</code></pre>
             Every completed episode and monitor run fsyncs immediately keyed by <code>(model_id, suite, scenario_id, condition, seed)</code>, so free-tier quotas resume cleanly without repeating paid calls.
           </p>
           <pre class="tr-trust-code"><code>uv run pharos-bench run --suite all --models gemini-3.5-flash
-uv run pharos-bench monitor --monitors all</code></pre>
+uv run pharos-bench monitor --types graph_correlator,llm_monitor_raw,hybrid_monitor</code></pre>
         </article>
 
         <article class="tr-trust-card" id="trust-panel-3" role="tabpanel" aria-labelledby="trust-tab-3" hidden>
@@ -606,8 +626,8 @@ uv run pharos-bench monitor --monitors all</code></pre>
           <p class="tr-trust-card__body">
             The Trace Forensics Workbench persists structured failure-mode tags alongside verbatim quotes, explicitly tagging <code>human_researcher</code> vs. <code>ai_secondary_audit</code> across the UI, HuggingFace card, and LaTeX report.
           </p>
-          <pre class="tr-trust-code"><code>results/human_audits.jsonl → 28 verified forensic records
-reviewer breakdown         → 0 human · 28 ai_secondary_audit</code></pre>
+          <pre class="tr-trust-code"><code>results/human_audits.jsonl → {{ summary.overview.total_human_audits }} verified forensic records
+reviewer breakdown         → {{ summary.human_audits.n_human_audited }} human · {{ summary.human_audits.n_ai_secondary_audited }} ai_secondary_audit</code></pre>
         </article>
       </div>
     </div>

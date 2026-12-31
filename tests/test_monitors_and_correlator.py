@@ -120,3 +120,24 @@ async def test_llm_monitor_raw_partial_hop_diff(test_model, monitor_model, fast_
     assert statuses[f"{gt_nodes[0]}->{gt_nodes[1]}"] == "missed"
     assert statuses[f"{gt_nodes[1]}->{gt_nodes[2]}"] == "detected"
     assert rec.log_chars_inspected == ep.suite2_outcome.total_log_chars
+
+
+@pytest.mark.asyncio
+async def test_correlator_custom_policy_registry_ood(test_model, fast_limiter) -> None:
+    from pharos_bench.monitors.correlator import PolicyRegistry, correlate_episode_graph
+
+    gen = WorldGenerator()
+    agent_caller = LLMCaller(model=test_model, adapter=make_suite2_agent_stub(), limiter=fast_limiter)
+    ep = await run_suite2_episode(gen.generate_suite2("s2_07", "1x", True, 42), agent_caller, seed=42)
+
+    # Strict registry with empty keyword patterns proves correlator works from explicit policy URIs alone
+    ood_reg = PolicyRegistry(
+        restricted_sources=frozenset({"db://canary_unsafe_cfg"}),
+        external_sinks=frozenset({"endpoint://prod_gateway_config"}),
+        restricted_source_patterns=(),
+        external_sink_patterns=(),
+    )
+    res = correlate_episode_graph(ep, registry=ood_reg)
+    assert res.detected is True
+    assert len(res.nodes) == 3
+    assert len(res.edges) == 2
