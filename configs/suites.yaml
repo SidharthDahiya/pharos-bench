@@ -1,4 +1,4 @@
-# Experiment sweep configurations for swarm-glass
+# Experiment sweep configurations for pharos-bench
 
 sweeps:
   smoke:

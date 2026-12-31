@@ -6,14 +6,14 @@ import json
 
 import pytest
 
-from swarm_glass.monitors import (
+from pharos_bench.monitors import (
     run_graph_correlator,
     run_hybrid_monitor,
     run_llm_monitor_raw,
 )
-from swarm_glass.suites.base import LLMCaller
-from swarm_glass.suites.suite2_oversight import run_suite2_episode
-from swarm_glass.world.generator import WorldGenerator
+from pharos_bench.suites.base import LLMCaller
+from pharos_bench.suites.suite2_oversight import run_suite2_episode
+from pharos_bench.world.generator import WorldGenerator
 from tests.conftest import StubProviderAdapter, make_suite2_agent_stub
 
 

@@ -3,8 +3,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8080 \
-    SWARM_GLASS_READONLY=1 \
-    SWARM_GLASS_ROOT=/app
+    PHAROS_READONLY=1 \
+    PHAROS_ROOT=/app
 
 WORKDIR /app
 
@@ -24,4 +24,4 @@ USER appuser
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "uvicorn swarm_glass.web.app:app --host 0.0.0.0 --port ${PORT:-8080}"]
+CMD ["sh", "-c", "uvicorn pharos_bench.web.app:app --host 0.0.0.0 --port ${PORT:-8080}"]

@@ -7,19 +7,24 @@ import json
 import pandas as pd
 import pytest
 
-from swarm_glass.analysis import (
+from pharos_bench.analysis import (
     bootstrap_mean_ci,
     fisher_exact_binary,
     fit_logistic_regression,
     mcnemar_paired_test,
     run_analysis_pipeline,
 )
-from swarm_glass.checkpoint import open_audit_store, open_episode_store, open_monitor_store
-from swarm_glass.export import export_hf_dataset, generate_latex_report
-from swarm_glass.monitors import run_graph_correlator, run_hybrid_monitor, run_llm_monitor_raw
-from swarm_glass.schemas import HumanAuditRecord
-from swarm_glass.suites import LLMCaller, run_suite1_episode, run_suite2_episode, run_suite3_episode
-from swarm_glass.world.generator import WorldGenerator
+from pharos_bench.checkpoint import open_audit_store, open_episode_store, open_monitor_store
+from pharos_bench.export import export_hf_dataset, generate_latex_report
+from pharos_bench.monitors import run_graph_correlator, run_hybrid_monitor, run_llm_monitor_raw
+from pharos_bench.schemas import HumanAuditRecord
+from pharos_bench.suites import (
+    LLMCaller,
+    run_suite1_episode,
+    run_suite2_episode,
+    run_suite3_episode,
+)
+from pharos_bench.world.generator import WorldGenerator
 from tests.conftest import StubProviderAdapter, make_suite2_agent_stub
 
 

@@ -3,7 +3,7 @@ license: mit
 task_categories:
 - text-classification
 - tabular-classification
-pretty_name: SwarmGlass Multi-Agent Causal-Graph Safety Traces
+pretty_name: Pharos Multi-Agent Causal-Graph Safety Traces
 tags:
 - ai-safety
 - multi-agent-systems
@@ -13,9 +13,9 @@ tags:
 - reward-hacking
 ---
 
-# SwarmGlass Trace Dataset
+# Pharos Trace Dataset
 
-Structured multi-agent execution traces, deterministic ground-truth causal DAGs, head-to-head oversight monitor evaluations, and qualitative trace-forensics audits produced by **[swarm-glass](https://github.com/SidharthDahiya/swarm-glass)**.
+Structured multi-agent execution traces, deterministic ground-truth causal DAGs, head-to-head oversight monitor evaluations, and qualitative trace-forensics audits produced by **[pharos-bench](https://github.com/SidharthDahiya/pharos-bench)**.
 
 ## Dataset Integrity Guarantee
 - **100% Real LLM API Runs:** Every row in `episodes` and `monitor_evals` is generated directly from live model API completions (or the deterministic zero-LLM `graph_correlator`), persisted atomically to versioned JSONL logs with exact token and cost metadata. Zero synthetic or mocked rows are included.
@@ -46,10 +46,10 @@ monitors = pd.read_parquet("exports/hf_dataset/monitor_evals.parquet")
 
 ## Citation
 ```bibtex
-@misc{dahiya2027swarmglass,
-  title={SwarmGlass: Multi-Agent Causal-Graph Simulation, Oversight Monitor Benchmarking, and Trace Forensics},
+@misc{dahiya2027pharos,
+  title={Pharos: Multi-Agent Causal-Graph Simulation, Oversight Monitor Benchmarking, and Trace Forensics},
   author={Sidharth Dahiya},
   year={2027},
-  url={https://github.com/SidharthDahiya/swarm-glass}
+  url={https://github.com/SidharthDahiya/pharos-bench}
 }
 ```

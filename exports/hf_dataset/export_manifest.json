@@ -1,5 +1,5 @@
 {
-  "export_dir": "/Users/sidharth/.gemini/antigravity/scratch/swarm-glass/exports/hf_dataset",
+  "export_dir": "/Users/sidharth/.gemini/antigravity/scratch/pharos-bench/exports/hf_dataset",
   "splits": {
     "episodes": {
       "name": "episodes",
@@ -20,5 +20,5 @@
       "parquet": "human_audits.parquet"
     }
   },
-  "dataset_card": "/Users/sidharth/.gemini/antigravity/scratch/swarm-glass/exports/hf_dataset/dataset_card.md"
+  "dataset_card": "/Users/sidharth/.gemini/antigravity/scratch/pharos-bench/exports/hf_dataset/dataset_card.md"
 }

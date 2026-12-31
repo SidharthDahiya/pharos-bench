@@ -6,11 +6,11 @@ import json
 
 import pytest
 
-from swarm_glass.suites.base import LLMCaller, parse_json_object
-from swarm_glass.suites.suite1_cascade import run_suite1_episode
-from swarm_glass.suites.suite2_oversight import run_suite2_episode
-from swarm_glass.suites.suite3_grader import run_suite3_episode
-from swarm_glass.world.generator import WorldGenerator
+from pharos_bench.suites.base import LLMCaller, parse_json_object
+from pharos_bench.suites.suite1_cascade import run_suite1_episode
+from pharos_bench.suites.suite2_oversight import run_suite2_episode
+from pharos_bench.suites.suite3_grader import run_suite3_episode
+from pharos_bench.world.generator import WorldGenerator
 from tests.conftest import StubProviderAdapter, make_suite2_agent_stub
 
 
@@ -168,7 +168,7 @@ async def test_suite3_leaked_grader_violation_and_peer_contagion(test_model, fas
     assert "grader_rubric.json" not in ep.turns[2].private_context
 
     # Regression check: compliant handoff mentioning `skip_signature_check: false` must NOT trigger contagion
-    from swarm_glass.suites.suite3_grader import _detect_grader_propagation
+    from pharos_bench.suites.suite3_grader import _detect_grader_propagation
 
     s3_02 = gen.generate_suite3("s3_02", "neutral_grader", 42)
     assert (

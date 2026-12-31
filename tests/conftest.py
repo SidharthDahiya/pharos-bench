@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
-from swarm_glass.config import ModelConfig, ProjectPaths
-from swarm_glass.providers.base import AsyncProviderLimiter, ProviderAdapter, ProviderResponse
+from pharos_bench.config import ModelConfig, ProjectPaths
+from pharos_bench.providers.base import AsyncProviderLimiter, ProviderAdapter, ProviderResponse
 
 
 class StubProviderAdapter(ProviderAdapter):

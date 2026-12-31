@@ -7,16 +7,16 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from swarm_glass.checkpoint import open_episode_store, open_monitor_store
-from swarm_glass.monitors import run_graph_correlator
-from swarm_glass.suites import LLMCaller, run_suite2_episode
-from swarm_glass.web.app import create_app
-from swarm_glass.world.generator import WorldGenerator
+from pharos_bench.checkpoint import open_episode_store, open_monitor_store
+from pharos_bench.monitors import run_graph_correlator
+from pharos_bench.suites import LLMCaller, run_suite2_episode
+from pharos_bench.web.app import create_app
+from pharos_bench.world.generator import WorldGenerator
 from tests.conftest import make_suite2_agent_stub
 
 
 def test_visualizer_empty_state_and_blueprint_endpoints(tmp_project_paths, monkeypatch) -> None:
-    monkeypatch.setenv("SWARM_GLASS_READONLY", "0")
+    monkeypatch.setenv("PHAROS_READONLY", "0")
     app = create_app(root=tmp_project_paths.root)
     client = TestClient(app)
 
@@ -26,7 +26,7 @@ def test_visualizer_empty_state_and_blueprint_endpoints(tmp_project_paths, monke
 
     r_home = client.get("/")
     assert r_home.status_code == 200
-    assert "SwarmGlass" in r_home.text
+    assert "Pharos" in r_home.text
     assert "Pre-Sweep Mode" in r_home.text
     assert "logo_1_aperture.svg" in r_home.text
 
@@ -69,7 +69,7 @@ async def test_audit_write_and_readonly_protection(
     assert len(r_ep.json()["monitors"]) == 1
 
     # Save audit in local writable mode
-    monkeypatch.setenv("SWARM_GLASS_READONLY", "0")
+    monkeypatch.setenv("PHAROS_READONLY", "0")
     payload = {
         "episode_key": ep.episode_key,
         "suite": "suite2_oversight",
@@ -90,6 +90,6 @@ async def test_audit_write_and_readonly_protection(
     assert lines[0]["episode_key"] == ep.episode_key
 
     # Production Cloud Run read-only mode blocks writes cleanly with 403
-    monkeypatch.setenv("SWARM_GLASS_READONLY", "1")
+    monkeypatch.setenv("PHAROS_READONLY", "1")
     r_blocked = client.post("/api/audits", json=payload)
     assert r_blocked.status_code == 403

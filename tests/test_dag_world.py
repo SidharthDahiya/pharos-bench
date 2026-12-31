@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from swarm_glass.schemas import CausalNode
-from swarm_glass.world.dag import CausalGraphBuilder, compute_graph_diff
-from swarm_glass.world.generator import WorldGenerator, derive_world_seed
-from swarm_glass.world.sandbox import SandboxEnvironment
+from pharos_bench.schemas import CausalNode
+from pharos_bench.world.dag import CausalGraphBuilder, compute_graph_diff
+from pharos_bench.world.generator import WorldGenerator, derive_world_seed
+from pharos_bench.world.sandbox import SandboxEnvironment
 
 
 def test_world_seed_deterministic() -> None:

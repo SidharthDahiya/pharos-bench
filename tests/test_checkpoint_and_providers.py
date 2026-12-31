@@ -6,12 +6,12 @@ import httpx
 import pytest
 import respx
 
-from swarm_glass.checkpoint import open_episode_store
-from swarm_glass.config import ModelConfig
-from swarm_glass.providers.base import AsyncProviderLimiter, RateLimitError
-from swarm_glass.providers.gemini import GeminiProviderAdapter
-from swarm_glass.providers.openai_compat import OpenAICompatibleAdapter
-from swarm_glass.runner import execute_episode_sweep
+from pharos_bench.checkpoint import open_episode_store
+from pharos_bench.config import ModelConfig
+from pharos_bench.providers.base import AsyncProviderLimiter, RateLimitError
+from pharos_bench.providers.gemini import GeminiProviderAdapter
+from pharos_bench.providers.openai_compat import OpenAICompatibleAdapter
+from pharos_bench.runner import execute_episode_sweep
 from tests.conftest import make_suite2_agent_stub
 
 

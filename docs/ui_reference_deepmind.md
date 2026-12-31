@@ -1,7 +1,7 @@
 # Flagship Research Lab UI/UX Reference — `deepmind.google` Multi-Page Scan
 
 > **Source scanned via live browser inspection (Dec 31, 2026):** `https://deepmind.google/` and 9 subpages (`/research/publications/`, `/blog/`, `/research/`, `/research/projects/`, `/research/evals/`, `/models/gemini/`, `/blog/facts-benchmark-suite-.../`, `/frontier-safety/`, plus `/static/dist/css/site.40bf33dd.css`) across desktop (`1440×900`) and mobile (`390×844`).  
-> **Usage rule:** Original `SwarmGlass` brand, original orbital causal-graph vector graphics, and original research copy — zero Google/DeepMind logos or copyrighted text.
+> **Usage rule:** Original `Pharos` brand, original orbital causal-graph vector graphics, and original research copy — zero Google/DeepMind logos or copyrighted text.
 
 ---
 
@@ -41,7 +41,7 @@
 
 ---
 
-## 3. Signature Structural & Visual Components Applied to SwarmGlass
+## 3. Signature Structural & Visual Components Applied to Pharos
 1. **Transparent-to-Frosted Sticky Header (`64px`):** Transparent white ink over the dark hero; transitions on scroll to `rgba(255,255,255,0.90)` + `backdrop-filter: blur(20px)` + `1px` hairline. Mobile (`≤960px`) uses a circular `44×44px` blurred menu toggle.
 2. **Dark Atmospheric Orbital Hero (`#121317`):** Radial indigo/plum glow behind an original SVG orbital causal-graph constellation, centered 8-col headline (`840px`), and `.button--protected` frosted glass pill CTAs (`rgba(18,19,23,0.32)` + `1px rgba(230,234,240,0.16)` ring + `blur(8px)`).
 3. **Floating Sticky Jumplinks Pill Bar (`.dm-jumplinks`):** Centered `9999px` pill bar (`#F8F9FC`, `blur(14px)`) switching suites cleanly with dark active pill state.

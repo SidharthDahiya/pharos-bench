@@ -1,7 +1,7 @@
 # Editorial UI/UX Design Reference — Think with Google Scan
 
 > **Source scanned via live browser inspection (Dec 31, 2026):** `https://business.google.com/in/think/` across desktop (`1440×900`), tablet (`768×1024`), and mobile (`390×844`) viewports.  
-> **Usage rule:** Original brand (`SwarmGlass`) and research wording only — zero Google logos or copyrighted prose. We adopt the clean editorial layout geometry, color tokens, typographic rhythm, hairline cards, pill filter tracks, and pastel callout surfaces.
+> **Usage rule:** Original brand (`Pharos`) and research wording only — zero Google logos or copyrighted prose. We adopt the clean editorial layout geometry, color tokens, typographic rhythm, hairline cards, pill filter tracks, and pastel callout surfaces.
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## 2. Color Palette & Semantic Tokens
 
-| Token | Hex | Editorial Role in SwarmGlass |
+| Token | Hex | Editorial Role in Pharos |
 | :--- | :--- | :--- |
 | `--bg-canvas` | `#FFFFFF` | Pure white editorial page canvas |
 | `--surface-subtle` | `#F8F9FA` | Secondary section bands, byline/meta bars, chart source footers |

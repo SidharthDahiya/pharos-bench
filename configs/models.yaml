@@ -1,4 +1,4 @@
-# Model registry for swarm-glass
+# Model registry for pharos-bench
 # Free-tier first (Gemini + Groq + optional OpenRouter :free) with 1-command paid upgrade.
 
 providers:

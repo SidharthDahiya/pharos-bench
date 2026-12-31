@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "swarm-glass"
+name = "pharos-bench"
 version = "0.1.0"
 description = "Open-source Multi-Agent Causal-Graph Simulator, Oversight Monitor Benchmark & Trace Forensics Lab."
 readme = "README.md"
@@ -61,15 +61,16 @@ dev = [
 ]
 
 [project.scripts]
-swarm-glass = "swarm_glass.cli:app"
+pharos-bench = "pharos_bench.cli:app"
+pharos = "pharos_bench.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/SidharthDahiya/swarm-glass"
-Repository = "https://github.com/SidharthDahiya/swarm-glass"
-Issues = "https://github.com/SidharthDahiya/swarm-glass/issues"
+Homepage = "https://github.com/SidharthDahiya/pharos-bench"
+Repository = "https://github.com/SidharthDahiya/pharos-bench"
+Issues = "https://github.com/SidharthDahiya/pharos-bench/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/swarm_glass"]
+packages = ["src/pharos_bench"]
 
 [tool.uv]
 package = true
