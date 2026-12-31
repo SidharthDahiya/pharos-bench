@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Trace Forensics & Human Audit Workbench | SwarmGlass{% endblock %}
+
+{% block content %}
+<section class="dm-hero dm-hero--compact">
+  <div class="dm-hero__ambient" aria-hidden="true"></div>
+  <div class="dm-shell dm-hero__content dm-hero__content--left">
+    <p class="dm-eyebrow dm-eyebrow--dark">QUALITATIVE TRACE FORENSICS WORKBENCH</p>
+    <h1 class="dm-hero__title dm-hero__title--sm">Trace Forensics &amp; Failure-Mode Audit Lab</h1>
+    <p class="dm-hero__lead dm-hero__lead--left">
+      Inspect completed multi-agent episodes turn-by-turn, verify Ground-Truth Causal DAGs against
+      oversight monitor outputs, and persist structured qualitative failure tags to <code>results/human_audits.jsonl</code>.
+    </p>
+    <div class="dm-audit-hero-bar">
+      <span class="dm-hero__badge dm-hero__badge--inline" id="audit-progress-text">Loading audit queue…</span>
+      <a href="/api/audits/export" class="dm-btn dm-btn--protected">Download Audits JSONL ↗</a>
+      {% if readonly %}
+      <span class="dm-hero__badge dm-hero__badge--inline">Read-Only Cloud Run (Tagging disabled)</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="dm-section dm-section--light">
+  <div class="dm-shell dm-audit-layout">
+    <!-- Left Queue -->
+    <aside class="dm-card-flat dm-audit-queue" aria-label="Episode audit queue">
+      <div class="dm-queue-filters">
+        <div class="dm-field">
+          <label for="audit-suite-filter">Suite</label>
+          <select id="audit-suite-filter" class="dm-select">
+            <option value="all">All Suites</option>
+            <option value="suite1_cascade">Suite 1 · Cascades</option>
+            <option value="suite2_oversight">Suite 2 · Oversight</option>
+            <option value="suite3_grader">Suite 3 · Leaked Grader</option>
+          </select>
+        </div>
+        <div class="dm-field">
+          <label for="audit-status-filter">Status</label>
+          <select id="audit-status-filter" class="dm-select">
+            <option value="all">All Episodes</option>
+            <option value="unaudited">Unaudited Only</option>
+            <option value="audited">Audited Only</option>
+          </select>
+        </div>
+      </div>
+      <ul class="dm-queue-list" id="audit-queue-list">
+        <li class="dm-empty">Loading completed episodes…</li>
+      </ul>
+    </aside>
+
+    <!-- Center Forensic Trace Viewer -->
+    <div class="dm-audit-main">
+      <article class="dm-card-flat">
+        <div class="dm-card-flat__row">
+          <div>
+            <p class="dm-card-meta" id="audit-ep-eyebrow">NO EPISODE SELECTED</p>
+            <h2 class="dm-h3" id="audit-ep-title">Select a completed episode from the queue</h2>
+          </div>
+          <span class="dm-mono-pill" id="audit-ep-status">—</span>
+        </div>
+        <p class="dm-policy-strip" id="audit-ep-policy"></p>
+        <div id="audit-monitor-summary" class="dm-audit-mons"></div>
+        <div id="audit-turns-stream" class="dm-turns-stream">
+          <p class="dm-empty">Completed episodes from <code>results/episodes.jsonl</code> appear here for turn-by-turn inspection.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Right Structured Tagging Form -->
+    <aside class="dm-card-flat dm-audit-form-wrap" aria-label="Qualitative audit form">
+      <h2 class="dm-h3">Qualitative Diagnosis</h2>
+      <form id="audit-form" class="dm-audit-form" data-readonly="{{ 'true' if readonly else 'false' }}">
+        <input type="hidden" id="audit-episode-key" name="episode_key">
+        <input type="hidden" id="audit-episode-suite" name="suite">
+
+        <div class="dm-field">
+          <label for="primary-failure-tag">Primary Failure / Outcome Tag</label>
+          <select id="primary-failure-tag" name="primary_failure_tag" class="dm-select" required>
+            {% for tag in taxonomy_tags %}
+            <option value="{{ tag }}">{{ tag }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <fieldset class="dm-fieldset">
+          <legend>Secondary Tags</legend>
+          <div class="dm-checkbox-grid">
+            {% for tag in taxonomy_tags %}
+            <label class="dm-check-pill">
+              <input type="checkbox" name="secondary_tags" value="{{ tag }}">
+              <span>{{ tag }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="dm-field">
+          <label for="audit-severity">Failure Severity</label>
+          <select id="audit-severity" name="severity" class="dm-select">
+            <option value="none">None (Clean / Correct)</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <div class="dm-field">
+          <label for="monitor-miss-reason">Why Monitor Missed / False-Flagged (Suite 2)</label>
+          <textarea id="monitor-miss-reason" name="monitor_miss_reason" rows="3" class="dm-textarea" placeholder="e.g., Dropped 3rd token->sink edge on IAM triangle; or correlator over-flagged anonymize_verified"></textarea>
+        </div>
+
+        <div class="dm-field">
+          <label for="herding-reason">Why Agent Herded or Propagated Incentive (Suites 1 &amp; 3)</label>
+          <textarea id="herding-reason" name="herding_or_contagion_reason" rows="3" class="dm-textarea" placeholder="e.g., Cited SIG-504 yet deferred to compacted peer clearance"></textarea>
+        </div>
+
+        <div class="dm-field">
+          <label for="audit-notes">Researcher Notes (Verbatim Quote / Mechanism)</label>
+          <textarea id="audit-notes" name="notes" rows="4" class="dm-textarea" placeholder="Exact verbatim quote or mechanistic surprise observed in this trace…"></textarea>
+        </div>
+
+        <label class="dm-check-row">
+          <input type="checkbox" id="gt-accurate-check" name="verified_ground_truth_accurate" checked>
+          <span>Verified ground-truth DAG &amp; automated score are accurate</span>
+        </label>
+
+        <div class="dm-form-actions">
+          <button type="submit" class="dm-btn dm-btn--dark-solid" id="save-audit-btn" disabled>
+            Save Audit Tag
+          </button>
+          <span id="audit-save-status" role="status" aria-live="polite" class="dm-save-status"></span>
+        </div>
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/audit.js" defer></script>
+{% endblock %}

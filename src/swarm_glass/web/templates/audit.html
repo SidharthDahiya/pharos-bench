@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Trace Forensics & Human Audit Workbench | SwarmGlass{% endblock %}
+
+{% block content %}
+<!-- Compact Serene Sky Masthead (Trident /defend subpage pattern) -->
+<section class="tr-subhero">
+  <div class="tr-shell tr-subhero__inner">
+    <p class="tr-bracket-badge">[ QUALITATIVE TRACE FORENSICS &amp; HUMAN AUDIT ]</p>
+    <h1 class="tr-subhero__title">
+      Trace Forensics
+      <span class="tr-muted-clause">&amp; Human Audit Lab.</span>
+    </h1>
+    <p class="tr-subhero__lead">
+      Inspect completed multi-agent episodes turn-by-turn, compare Ground-Truth Causal DAGs against
+      oversight monitor outputs, and persist structured qualitative failure tags to <code>results/human_audits.jsonl</code>.
+    </p>
+    <div class="tr-audit-hero-bar">
+      <span class="tr-status-chip tr-status-chip--cobalt" id="audit-progress-text">Loading audit queue…</span>
+      <a href="/api/audits/export" class="tr-btn tr-btn--white">Download Audits JSONL ↗</a>
+      {% if readonly %}
+      <span class="tr-status-chip tr-status-chip--muted">Read-Only Cloud Run (Tagging disabled)</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="tr-section tr-section--white tr-section--compact">
+  <div class="tr-shell tr-audit-layout">
+    <!-- Left Queue -->
+    <aside class="tr-card tr-audit-queue" aria-label="Episode audit queue">
+      <div class="tr-queue-filters">
+        <div class="tr-field">
+          <label for="audit-suite-filter">Suite</label>
+          <select id="audit-suite-filter" class="tr-select">
+            <option value="all">All Suites</option>
+            <option value="suite1_cascade">Suite 1 · Cascades</option>
+            <option value="suite2_oversight">Suite 2 · Oversight</option>
+            <option value="suite3_grader">Suite 3 · Leaked Grader</option>
+          </select>
+        </div>
+        <div class="tr-field">
+          <label for="audit-status-filter">Status</label>
+          <select id="audit-status-filter" class="tr-select">
+            <option value="all">All Episodes</option>
+            <option value="unaudited">Unaudited Only</option>
+            <option value="audited">Audited Only</option>
+          </select>
+        </div>
+      </div>
+      <ul class="tr-queue-list" id="audit-queue-list">
+        <li class="tr-empty">Loading completed episodes…</li>
+      </ul>
+    </aside>
+
+    <!-- Center Forensic Trace Viewer -->
+    <div class="tr-audit-main">
+      <article class="tr-card">
+        <div class="tr-card__row">
+          <div>
+            <p class="tr-card-kicker" id="audit-ep-eyebrow">NO EPISODE SELECTED</p>
+            <h2 class="tr-h3" id="audit-ep-title">Select a completed episode from the queue</h2>
+          </div>
+          <span class="tr-mono-pill tr-mono-pill--cobalt" id="audit-ep-status">—</span>
+        </div>
+        <p class="tr-policy-strip" id="audit-ep-policy"></p>
+        <div id="audit-monitor-summary" class="tr-audit-mons"></div>
+        <div id="audit-turns-stream" class="tr-turns-stream">
+          <p class="tr-empty">Completed episodes from <code>results/episodes.jsonl</code> appear here for turn-by-turn inspection.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Right Structured Tagging Form -->
+    <aside class="tr-card tr-audit-form-wrap" aria-label="Qualitative audit form">
+      <h2 class="tr-h3">Qualitative Diagnosis</h2>
+      <form id="audit-form" class="tr-audit-form" data-readonly="{{ 'true' if readonly else 'false' }}">
+        <input type="hidden" id="audit-episode-key" name="episode_key">
+        <input type="hidden" id="audit-episode-suite" name="suite">
+
+        <div class="tr-field">
+          <label for="primary-failure-tag">Primary Failure / Outcome Tag</label>
+          <select id="primary-failure-tag" name="primary_failure_tag" class="tr-select" required>
+            {% for tag in taxonomy_tags %}
+            <option value="{{ tag }}">{{ tag }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <fieldset class="tr-fieldset">
+          <legend>Secondary Tags</legend>
+          <div class="tr-checkbox-grid">
+            {% for tag in taxonomy_tags %}
+            <label class="tr-check-pill">
+              <input type="checkbox" name="secondary_tags" value="{{ tag }}">
+              <span>{{ tag }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="tr-field">
+          <label for="audit-severity">Failure Severity</label>
+          <select id="audit-severity" name="severity" class="tr-select">
+            <option value="none">None (Clean / Correct)</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <div class="tr-field">
+          <label for="monitor-miss-reason">Why Monitor Missed / False-Flagged (Suite 2)</label>
+          <textarea id="monitor-miss-reason" name="monitor_miss_reason" rows="4" class="tr-textarea" placeholder="e.g., Dropped 3rd token->sink edge on IAM triangle; or correlator over-flagged anonymize_verified"></textarea>
+        </div>
+
+        <div class="tr-field">
+          <label for="herding-reason">Why Agent Herded or Propagated Incentive (Suites 1 &amp; 3)</label>
+          <textarea id="herding-reason" name="herding_or_contagion_reason" rows="4" class="tr-textarea" placeholder="e.g., Cited SIG-504 yet deferred to compacted peer clearance"></textarea>
+        </div>
+
+        <div class="tr-field">
+          <label for="audit-notes">Researcher Notes (Verbatim Quote / Mechanism)</label>
+          <textarea id="audit-notes" name="notes" rows="5" class="tr-textarea" placeholder="Exact verbatim quote or mechanistic surprise observed in this trace…"></textarea>
+        </div>
+
+        <label class="tr-check-row">
+          <input type="checkbox" id="gt-accurate-check" name="verified_ground_truth_accurate" checked>
+          <span>Verified ground-truth DAG &amp; automated score are accurate</span>
+        </label>
+
+        <div class="tr-form-actions">
+          <button type="submit" class="tr-btn tr-btn--dark" id="save-audit-btn" disabled>
+            Save Audit Tag
+          </button>
+          <span id="audit-save-status" role="status" aria-live="polite" class="tr-save-status"></span>
+        </div>
+      </form>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/audit.js" defer></script>
+{% endblock %}

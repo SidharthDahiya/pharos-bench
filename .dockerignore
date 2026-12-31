@@ -1,0 +1,13 @@
+.git
+.venv
+.env
+.env.local
+.pytest_cache
+.ruff_cache
+__pycache__
+tests
+docs
+archive
+exports
+*.pyc
+.DS_Store

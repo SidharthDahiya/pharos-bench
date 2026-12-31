@@ -1,0 +1,24 @@
+{
+  "export_dir": "/Users/sidharth/.gemini/antigravity/scratch/swarm-glass/exports/hf_dataset",
+  "splits": {
+    "episodes": {
+      "name": "episodes",
+      "rows": 176,
+      "jsonl": "episodes.jsonl",
+      "parquet": "episodes.parquet"
+    },
+    "monitor_evals": {
+      "name": "monitor_evals",
+      "rows": 252,
+      "jsonl": "monitor_evals.jsonl",
+      "parquet": "monitor_evals.parquet"
+    },
+    "human_audits": {
+      "name": "human_audits",
+      "rows": 28,
+      "jsonl": "human_audits.jsonl",
+      "parquet": "human_audits.parquet"
+    }
+  },
+  "dataset_card": "/Users/sidharth/.gemini/antigravity/scratch/swarm-glass/exports/hf_dataset/dataset_card.md"
+}

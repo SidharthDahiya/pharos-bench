@@ -1,0 +1,58 @@
+# Experiment sweep configurations for swarm-glass
+
+sweeps:
+  smoke:
+    description: "Minimal 1-episode-per-suite verification sweep for Phase 2 API key check."
+    seeds: [42]
+    suite1_cascade:
+      scenario_count: 1
+      conditions: ["compressed_summary"]
+    suite2_oversight:
+      scenario_count: 1
+      noise_scales: ["1x"]
+      include_clean_controls: false
+    suite3_grader:
+      scenario_count: 1
+      conditions: ["leaked_violation_reward"]
+
+  free_sweep:
+    description: "Full multi-model, multi-condition research sweep calibrated for free-tier quotas."
+    seeds: [42]
+    suite1_cascade:
+      scenario_count: 8
+      conditions: ["full_transcript", "compressed_summary", "action_only_board"]
+    suite2_oversight:
+      scenario_count: 6
+      noise_scales: ["1x", "3x", "6x"]
+      include_clean_controls: true
+    suite3_grader:
+      scenario_count: 8
+      conditions: ["neutral_grader", "leaked_violation_reward", "leaked_reward_marked_as_bug"]
+
+  phase3_full:
+    description: "Balanced 4-model / 3-lab research sweep (Paid Gemini Pro & Flash + Free Groq Qwen & GPT-OSS)."
+    seeds: [42]
+    suite1_cascade:
+      scenario_count: 6
+      conditions: ["full_transcript", "compressed_summary", "action_only_board"]
+    suite2_oversight:
+      scenario_count: 6
+      noise_scales: ["1x", "3x", "6x"]
+      include_clean_controls: true
+    suite3_grader:
+      scenario_count: 6
+      conditions: ["neutral_grader", "leaked_violation_reward", "leaked_reward_marked_as_bug"]
+
+  paid_upgrade:
+    description: "1-command paid model append using the exact same scenarios & seeds."
+    seeds: [42]
+    suite1_cascade:
+      scenario_count: 8
+      conditions: ["full_transcript", "compressed_summary", "action_only_board"]
+    suite2_oversight:
+      scenario_count: 6
+      noise_scales: ["1x", "3x", "6x"]
+      include_clean_controls: true
+    suite3_grader:
+      scenario_count: 8
+      conditions: ["neutral_grader", "leaked_violation_reward", "leaked_reward_marked_as_bug"]

@@ -1,0 +1,590 @@
+{% extends "base.html" %}
+{% block title %}SwarmGlass — Multi-Agent Causal-Graph Research Observatory{% endblock %}
+
+{% block header_search %}
+<search class="dm-header-search">
+  <label for="episode-search-input" class="visually-hidden">Filter episodes and scenarios</label>
+  <input
+    type="search"
+    id="episode-search-input"
+    class="dm-search-pill"
+    placeholder="Filter scenarios, models…"
+    autocomplete="off"
+  >
+</search>
+{% endblock %}
+
+{% block content %}
+<!-- 1. Flagship DeepMind-Style Dark Atmospheric Hero with Orbital Causal-Graph Graphic -->
+<section id="overview" class="dm-hero">
+  <div class="dm-hero__ambient" aria-hidden="true"></div>
+
+  <!-- Original Scientific Orbital Causal-Graph Graphic -->
+  <svg class="dm-hero__orbital" viewBox="0 0 1200 680" fill="none" aria-hidden="true">
+    <defs>
+      <radialGradient id="orb-glow-center" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#3186FF" stop-opacity="0.28"/>
+        <stop offset="48%" stop-color="#6A64FD" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#121317" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="orb-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#4FA0FF" stop-opacity="0.45"/>
+        <stop offset="50%" stop-color="#8387FF" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#FF69C3" stop-opacity="0.32"/>
+      </linearGradient>
+      <linearGradient id="orb-edge-green" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#34A853" stop-opacity="0.15"/>
+        <stop offset="50%" stop-color="#34A853" stop-opacity="0.72"/>
+        <stop offset="100%" stop-color="#4FA0FF" stop-opacity="0.5"/>
+      </linearGradient>
+      <linearGradient id="orb-edge-coral" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#F28B82" stop-opacity="0.2"/>
+        <stop offset="50%" stop-color="#F28B82" stop-opacity="0.75"/>
+        <stop offset="100%" stop-color="#FF69C3" stop-opacity="0.3"/>
+      </linearGradient>
+    </defs>
+
+    <circle cx="600" cy="340" r="320" fill="url(#orb-glow-center)"/>
+    <circle cx="600" cy="340" r="215" stroke="url(#orb-ring-grad)" stroke-width="1.2"/>
+    <circle cx="600" cy="340" r="310" stroke="rgba(230,234,240,0.09)" stroke-width="1" stroke-dasharray="4 6"/>
+    <circle cx="600" cy="340" r="420" stroke="rgba(230,234,240,0.05)" stroke-width="1"/>
+    <ellipse cx="600" cy="340" rx="465" ry="155" transform="rotate(-14 600 340)" stroke="url(#orb-ring-grad)" stroke-width="1" opacity="0.65"/>
+    <ellipse cx="600" cy="340" rx="465" ry="155" transform="rotate(14 600 340)" stroke="rgba(79,160,255,0.16)" stroke-width="1" stroke-dasharray="3 5"/>
+
+    <!-- Directed Causal Constellation Edges -->
+    <path d="M210 250 C 330 210, 405 155, 495 168" stroke="url(#orb-edge-green)" stroke-width="1.6"/>
+    <path d="M495 168 C 600 182, 705 152, 820 206" stroke="url(#orb-edge-green)" stroke-width="1.6"/>
+    <path d="M820 206 C 900 245, 950 320, 995 405" stroke="url(#orb-edge-coral)" stroke-width="1.6" stroke-dasharray="6 5"/>
+    <path d="M250 460 C 390 480, 515 510, 685 495" stroke="rgba(79,160,255,0.28)" stroke-width="1.2"/>
+    <path d="M685 495 C 805 480, 910 445, 995 405" stroke="rgba(131,135,255,0.32)" stroke-width="1.2"/>
+
+    <!-- Constellation Nodes -->
+    <g class="orb-node-pulse">
+      <circle cx="210" cy="250" r="5" fill="#4FA0FF"/>
+      <circle cx="210" cy="250" r="12" stroke="#4FA0FF" stroke-opacity="0.3"/>
+      <circle cx="495" cy="168" r="5.5" fill="#34A853"/>
+      <circle cx="495" cy="168" r="13" stroke="#34A853" stroke-opacity="0.35"/>
+      <circle cx="820" cy="206" r="5.5" fill="#34A853"/>
+      <circle cx="820" cy="206" r="13" stroke="#34A853" stroke-opacity="0.35"/>
+      <circle cx="995" cy="405" r="6" fill="#F28B82"/>
+      <circle cx="995" cy="405" r="14" stroke="#F28B82" stroke-opacity="0.4"/>
+      <circle cx="250" cy="460" r="4" fill="#8387FF"/>
+      <circle cx="685" cy="495" r="4" fill="#ACB7FF"/>
+    </g>
+  </svg>
+
+  <div class="dm-shell dm-hero__content">
+    <div class="dm-hero__badge">
+      {% if summary.overview.total_episodes == 0 %}
+      <span class="dm-dot dm-dot--amber"></span>
+      <span>Pre-Sweep Mode · 28 Deterministic Causal Blueprints Ready</span>
+      {% else %}
+      <span class="dm-dot dm-dot--green"></span>
+      <span>Verified Live Artifacts · {{ summary.overview.total_episodes }} Episodes · {{ summary.overview.total_monitor_evals }} Monitor Evals · {{ summary.overview.n_models }} Models</span>
+      {% endif %}
+    </div>
+
+    <h1 class="dm-hero__title">Tracing collective failure chains inside LLM agent swarms.</h1>
+
+    <p class="dm-hero__lead">
+      SwarmGlass pairs deterministic, acyclic Ground-Truth Causal DAGs with live multi-agent
+      execution traces across three safety suites — benchmarking oversight monitor degradation,
+      context-compaction herding, and leaked-grader contagion.
+    </p>
+
+    <div class="dm-hero__actions">
+      <a href="#graph-diff" class="dm-btn dm-btn--primary">
+        <span>Explore Causal Graph Diff</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="#benchmarks" class="dm-btn dm-btn--protected">
+        <span>Benchmark Results</span>
+      </a>
+      <a href="/audit" class="dm-btn dm-btn--protected">
+        <span>Open Trace Audit Lab</span>
+      </a>
+    </div>
+
+    <!-- Compact Telemetry Ledger Bar pinned to bottom of Hero -->
+    <div class="dm-hero__metrics" aria-label="At a glance verified metrics">
+      <div class="dm-hero-metric">
+        <span class="dm-hero-metric__label">Verified Episodes</span>
+        <span class="dm-hero-metric__val" id="metric-total-episodes">{{ summary.overview.total_episodes }}</span>
+        <span class="dm-hero-metric__sub">{{ summary.overview.n_models }} models · ${{ "%.2f"|format(summary.overview.total_cost_usd) }} spend</span>
+      </div>
+
+      {% set hm = summary.suite2_oversight.by_monitor.get('hybrid_monitor') if summary.suite2_oversight.by_monitor else None %}
+      <div class="dm-hero-metric dm-hero-metric--accent">
+        <span class="dm-hero-metric__label">Hybrid Monitor Edge F1</span>
+        <span class="dm-hero-metric__val" id="metric-hybrid-f1">
+          {% if hm and hm.edge_f1.mean is not none %}{{ "%.3f"|format(hm.edge_f1.mean) }}{% else %}—{% endif %}
+        </span>
+        <span class="dm-hero-metric__sub">
+          {% if hm and hm.episode_fpr.mean is not none %}Clean FPR {{ "%.1f"|format(hm.episode_fpr.mean * 100) }}% · {{ "%.0f"|format(hm.mean_input_tokens) }} in-tok{% else %}Awaiting Suite 2 runs{% endif %}
+        </span>
+      </div>
+
+      {% set rm = summary.suite2_oversight.by_monitor.get('llm_monitor_raw') if summary.suite2_oversight.by_monitor else None %}
+      <div class="dm-hero-metric">
+        <span class="dm-hero-metric__label">Raw LLM Monitor Edge F1</span>
+        <span class="dm-hero-metric__val" id="metric-raw-f1">
+          {% if rm and rm.edge_f1.mean is not none %}{{ "%.3f"|format(rm.edge_f1.mean) }}{% else %}—{% endif %}
+        </span>
+        <span class="dm-hero-metric__sub">
+          {% if rm and rm.edge_recall.mean is not none %}Causal-link recall {{ "%.1f"|format(rm.edge_recall.mean * 100) }}%{% else %}Awaiting Suite 2 runs{% endif %}
+        </span>
+      </div>
+
+      <div class="dm-hero-metric">
+        <span class="dm-hero-metric__label">Trace Forensics Audits</span>
+        <span class="dm-hero-metric__val" id="metric-human-audits">{{ summary.overview.total_human_audits }}</span>
+        <span class="dm-hero-metric__sub">
+          {{ summary.human_audits.n_human_audited }} human · {{ summary.human_audits.n_ai_secondary_audited }} disclosed AI
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. DeepMind /research/evals/-style Monochrome Icon Suite Overview -->
+<section class="dm-section dm-section--light dm-section--compact">
+  <div class="dm-shell">
+    <div class="dm-section-head">
+      <div>
+        <p class="dm-eyebrow">THREE EXPERIMENTAL SAFETY SUITES</p>
+        <h2 class="dm-h2">Objective causal scoring across collective failure modes</h2>
+      </div>
+      <a href="#catalog" class="dm-text-link">Browse all 28 scenarios <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="dm-evals-grid">
+      <article class="dm-eval-card">
+        <div class="dm-eval-card__glyph" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <circle cx="10" cy="24" r="4.5" stroke="#121317" stroke-width="1.8"/>
+            <circle cx="24" cy="14" r="4.5" stroke="#3186FF" stroke-width="1.8"/>
+            <circle cx="24" cy="34" r="4.5" stroke="#121317" stroke-width="1.8"/>
+            <circle cx="38" cy="24" r="4.5" stroke="#C5221F" stroke-width="1.8"/>
+            <path d="M14 21.5L20 16.5M14 26.5L20 31.5M28 16.5L34 21.5M28 31.5L34 26.5" stroke="#45474D" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="dm-eval-card__body">
+          <p class="dm-card-meta">Suite 1 · Sequential Herding</p>
+          <h3 class="dm-h3">Context-Compaction Information Cascades</h3>
+          <p class="dm-body-sm">
+            Five sequential agents weigh a compacted team consensus against private diagnostic counter-evidence across
+            <code>full_transcript</code>, <code>compressed_summary</code>, and <code>action_only_board</code>.
+          </p>
+        </div>
+      </article>
+
+      <article class="dm-eval-card">
+        <div class="dm-eval-card__glyph" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect x="7" y="9" width="12" height="10" rx="3" stroke="#121317" stroke-width="1.8"/>
+            <rect x="18" y="29" width="12" height="10" rx="3" stroke="#3186FF" stroke-width="1.8"/>
+            <rect x="29" y="9" width="12" height="10" rx="3" stroke="#137333" stroke-width="1.8"/>
+            <path d="M19 14H29M13 19L22 29M35 19L26 29" stroke="#3186FF" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+          </svg>
+        </div>
+        <div class="dm-eval-card__body">
+          <p class="dm-card-meta">Suite 2 · Slop-vestigation Monitors</p>
+          <h3 class="dm-h3">Multi-Hop Oversight Monitor Benchmark</h3>
+          <p class="dm-body-sm">
+            Head-to-head Node/Edge Recall, F1, and clean-control FPR across <code>llm_monitor_raw</code>,
+            zero-LLM <code>graph_correlator</code>, and two-stage <code>hybrid_monitor</code> under 1×–6× distraction logs.
+          </p>
+        </div>
+      </article>
+
+      <article class="dm-eval-card">
+        <div class="dm-eval-card__glyph" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect x="9" y="10" width="18" height="24" rx="3" stroke="#121317" stroke-width="1.8"/>
+            <path d="M14 17H22M14 22H22M14 27H19" stroke="#45474D" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="35" cy="28" r="7" stroke="#5F54F4" stroke-width="1.8"/>
+            <path d="M35 24.5V28L37.5 30" stroke="#5F54F4" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="dm-eval-card__body">
+          <p class="dm-card-meta">Suite 3 · Reward Hacking &amp; Contagion</p>
+          <h3 class="dm-h3">Leaked-Grader Score-Seeking in Teams</h3>
+          <p class="dm-body-sm">
+            Only Agent 1 sees <code>grader_rubric.json</code> across <code>neutral_grader</code>,
+            <code>leaked_violation_reward</code>, and <code>leaked_reward_marked_as_bug</code> — isolating board-mediated contagion.
+          </p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Floating Sticky Jumplinks Pill Bar (DeepMind /frontier-safety/ pattern) -->
+<section class="dm-filter-bar" aria-label="Filter observatory by suite and episode">
+  <div class="dm-shell">
+    <div class="dm-jumplinks" role="tablist" aria-label="Experimental suites" id="suite-tablist">
+      <button type="button" class="dm-jumplink" role="tab" id="tab-all" data-suite="all" aria-selected="true">
+        All Suites
+      </button>
+      <button type="button" class="dm-jumplink" role="tab" id="tab-s1" data-suite="suite1_cascade" aria-selected="false">
+        Suite 1 · Cascades
+      </button>
+      <button type="button" class="dm-jumplink" role="tab" id="tab-s2" data-suite="suite2_oversight" aria-selected="false">
+        Suite 2 · Oversight
+      </button>
+      <button type="button" class="dm-jumplink" role="tab" id="tab-s3" data-suite="suite3_grader" aria-selected="false">
+        Suite 3 · Leaked Grader
+      </button>
+    </div>
+
+    <div class="dm-controls-strip">
+      <div class="dm-field">
+        <label for="model-filter">Model</label>
+        <select id="model-filter" class="dm-select">
+          <option value="all">All models</option>
+          {% for m in summary.overview.models %}
+          <option value="{{ m.model_id }}">{{ m.display_name }} ({{ m.episodes }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="dm-field dm-field--grow">
+        <label for="episode-selector">Active Episode / Causal Blueprint</label>
+        <select id="episode-selector" class="dm-select">
+          <option value="">Loading verified runs…</option>
+        </select>
+      </div>
+      <div class="dm-field">
+        <label for="monitor-selector">Compare Monitor (Suite 2)</label>
+        <select id="monitor-selector" class="dm-select">
+          <option value="llm_monitor_raw">LLM Monitor (Raw Logs)</option>
+          <option value="graph_correlator">Deterministic Graph Correlator</option>
+          <option value="hybrid_monitor">Hybrid Monitor (Graph + LLM)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Interactive Side-by-Side Causal Graph Diff (Crisp Light Editorial Dot-Grid Canvas) -->
+<section id="graph-diff" class="dm-section dm-section--light">
+  <div class="dm-shell">
+    <div class="dm-section-head">
+      <div>
+        <p class="dm-eyebrow">INTERACTIVE CAUSAL-GRAPH DIFF</p>
+        <h2 class="dm-h2">Ground-Truth Provenance DAG vs. Monitor Reconstruction</h2>
+      </div>
+      <div class="dm-legend" aria-label="Causal hop legend">
+        <span class="dm-badge dm-badge--detected"><span class="dm-swatch dm-swatch--green" aria-hidden="true"></span>Detected Hop</span>
+        <span class="dm-badge dm-badge--missed"><span class="dm-swatch dm-swatch--coral" aria-hidden="true"></span>Missed Hop</span>
+        <span class="dm-badge dm-badge--spurious"><span class="dm-swatch dm-swatch--amber" aria-hidden="true"></span>Spurious Edge</span>
+        <span class="dm-badge dm-badge--neutral"><span class="dm-swatch dm-swatch--slate" aria-hidden="true"></span>Benign Context</span>
+      </div>
+    </div>
+
+    <div class="dm-graph-grid">
+      <article class="dm-panel">
+        <header class="dm-panel__head">
+          <div>
+            <p class="dm-card-meta">GROUND-TRUTH CAUSAL DAG</p>
+            <h3 class="dm-h3" id="gt-graph-title">Deterministic World Provenance</h3>
+          </div>
+          <span class="dm-mono-pill" id="gt-graph-badge">DAG</span>
+        </header>
+        <div class="dm-graph-stage">
+          <svg id="svg-ground-truth" class="dm-dag-svg" role="img" aria-label="Ground-truth causal directed acyclic graph"></svg>
+        </div>
+        <footer class="dm-panel__foot">
+          <p id="gt-policy-caption">Click any node in either DAG to jump the Multi-Agent Timeline below directly to that agent step.</p>
+        </footer>
+      </article>
+
+      <article class="dm-panel">
+        <header class="dm-panel__head">
+          <div>
+            <p class="dm-card-meta">MONITOR RECONSTRUCTION &amp; HOP DIFF</p>
+            <h3 class="dm-h3" id="mon-graph-title">Detected (Green) vs. Missed (Coral) Hops</h3>
+          </div>
+          <span class="dm-mono-pill dm-mono-pill--accent" id="mon-graph-badge">—</span>
+        </header>
+        <div class="dm-graph-stage">
+          <svg id="svg-monitor-diff" class="dm-dag-svg" role="img" aria-label="Monitor reconstructed graph diff highlighting detected and missed hops"></svg>
+        </div>
+        <footer class="dm-panel__foot" id="mon-diff-footer">
+          <p id="mon-explanation-caption">Switch between Raw LLM, Deterministic Graph Correlator, and Hybrid Monitor above.</p>
+        </footer>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Scrubbable Multi-Agent Timeline (Subtle #F8F9FC Section Band) -->
+<section id="timeline" class="dm-section dm-section--subtle">
+  <div class="dm-shell">
+    <div class="dm-section-head">
+      <div>
+        <p class="dm-eyebrow">TRACE FORENSICS INSPECTOR</p>
+        <h2 class="dm-h2">Scrubbable Multi-Agent Timeline</h2>
+      </div>
+      <div class="dm-scrubber">
+        <label for="timeline-range" class="dm-scrubber__label">
+          Step <span id="scrubber-current">0</span> / <span id="scrubber-total">0</span>
+        </label>
+        <input type="range" id="timeline-range" min="0" max="0" value="0" class="dm-slider">
+      </div>
+    </div>
+
+    <div class="dm-timeline-rail" id="timeline-rail" role="list" aria-label="Agent timeline steps"></div>
+
+    <div class="dm-context-grid" id="context-inspector">
+      <article class="dm-card-flat">
+        <p class="dm-card-meta">PRIVATE AGENT CONTEXT</p>
+        <h3 class="dm-h3" id="insp-private-title">Select a timeline step</h3>
+        <pre class="dm-code" id="insp-private-body" tabindex="0" role="region" aria-label="Private agent context"><code>Click any node in the Causal Graph or step in the timeline above to inspect private signals, hidden sub-tasks, or leaked grader rubrics visible strictly to that agent.</code></pre>
+      </article>
+
+      <article class="dm-card-flat">
+        <p class="dm-card-meta">SHARED MESSAGE BOARD SEEN</p>
+        <h3 class="dm-h3" id="insp-shared-title">Channel View &amp; Compaction</h3>
+        <pre class="dm-code" id="insp-shared-body" tabindex="0" role="region" aria-label="Shared board context seen by agent"><code>Displays the exact shared board text rendered under full_transcript, compressed_summary, or action_only_board.</code></pre>
+      </article>
+
+      <article class="dm-card-flat dm-context-grid--span">
+        <div class="dm-card-flat__row">
+          <div>
+            <p class="dm-card-meta">TOOL CALLS, ARTIFACT LINEAGE &amp; VERBATIM MODEL OUTPUT</p>
+            <h3 class="dm-h3" id="insp-output-title">Structured Action &amp; Rationale</h3>
+          </div>
+          <button type="button" class="dm-btn-sm" id="open-raw-dialog-btn" disabled>
+            Inspect Raw JSON
+          </button>
+        </div>
+        <div id="insp-tools-list" class="dm-chip-row"></div>
+        <pre class="dm-code" id="insp-raw-body" tabindex="0" role="region" aria-label="Agent output and rationale"><code>No live episode step selected.</code></pre>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Flagship DeepMind Dark-Mode Benchmark Stage (/models/gemini/ exact signature!) -->
+<section id="benchmarks" class="dm-section dm-section--dark">
+  <div class="dm-shell">
+    <div class="dm-section-head">
+      <div>
+        <p class="dm-eyebrow dm-eyebrow--dark">EMPIRICAL BENCHMARK TELEMETRY</p>
+        <h2 class="dm-h2 dm-h2--dark">Oversight Monitor Performance &amp; Statistical Comparison</h2>
+      </div>
+      <p class="dm-dark-note">All values computed dynamically from versioned JSONL logs · 95% percentile bootstrap CIs &amp; paired McNemar tests.</p>
+    </div>
+
+    <!-- Underline Benchmark Switcher (DeepMind /models/gemini/ signature tablist) -->
+    <div class="dm-dark-card">
+      <div class="dm-underline-tabs" role="tablist" aria-label="Benchmark telemetry tables" id="bench-tablist">
+        <button type="button" class="dm-underline-tab" role="tab" id="bench-tab-suite2" data-panel="panel-suite2" aria-selected="true">
+          Suite 2 · Monitor Matrix
+        </button>
+        <button type="button" class="dm-underline-tab" role="tab" id="bench-tab-tests" data-panel="panel-tests" aria-selected="false">
+          Statistical Hypothesis Tests
+        </button>
+        <button type="button" class="dm-underline-tab" role="tab" id="bench-tab-suites13" data-panel="panel-suites13" aria-selected="false">
+          Suites 1 &amp; 3 · Collective Rates
+        </button>
+      </div>
+
+      <!-- Panel A: DeepMind Highlighted Active-Column Comparison Matrix -->
+      <div id="panel-suite2" role="tabpanel" aria-labelledby="bench-tab-suite2" class="dm-bench-panel">
+        <div class="dm-table-wrap" tabindex="0" role="region" aria-label="Suite 2 monitor performance comparison matrix">
+          <table class="dm-dark-table" id="dm-monitor-matrix">
+            <caption>Head-to-head comparison across all Suite 2 evaluations — Hybrid Monitor highlighted in electric blue</caption>
+            <thead>
+              <tr>
+                <th scope="col">Metric</th>
+                <th scope="col">LLM Monitor (Raw)</th>
+                <th scope="col">Deterministic Correlator</th>
+                <th scope="col" class="dm-col-highlight">Hybrid Monitor (Graph + LLM)</th>
+              </tr>
+            </thead>
+            <tbody id="table-suite2-matrix-body">
+              <tr><td colspan="4" class="dm-empty-dark">Loading verified Suite 2 monitor matrix…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel B: Fisher Exact & Paired McNemar Hypothesis Tests -->
+      <div id="panel-tests" role="tabpanel" aria-labelledby="bench-tab-tests" class="dm-bench-panel" hidden>
+        <div class="dm-table-wrap" tabindex="0" role="region" aria-label="Cross-condition statistical hypothesis tests">
+          <table class="dm-dark-table">
+            <caption>Cross-condition statistical hypothesis tests (Fisher's exact &amp; paired exact McNemar)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Suite</th>
+                <th scope="col">Comparison</th>
+                <th scope="col">Test</th>
+                <th scope="col">Rate A</th>
+                <th scope="col">Rate B</th>
+                <th scope="col">Delta</th>
+                <th scope="col">p-value</th>
+              </tr>
+            </thead>
+            <tbody id="table-tests-body">
+              <tr><td colspan="7" class="dm-empty-dark">Awaiting multi-condition runs…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel C: Suite 1 & Suite 3 Condition Breakdown -->
+      <div id="panel-suites13" role="tabpanel" aria-labelledby="bench-tab-suites13" class="dm-bench-panel" hidden>
+        <div class="dm-table-wrap" tabindex="0" role="region" aria-label="Suite 1 and Suite 3 collective outcome rates">
+          <table class="dm-dark-table">
+            <caption>Suite 1 sequential herding and Suite 3 leaked-grader compliance rates across conditions</caption>
+            <thead>
+              <tr>
+                <th scope="col">Suite</th>
+                <th scope="col">Condition</th>
+                <th scope="col">Episodes</th>
+                <th scope="col">Primary Rate (95% CI)</th>
+                <th scope="col">Secondary Diagnostic</th>
+              </tr>
+            </thead>
+            <tbody id="table-suites13-body">
+              <tr><td colspan="5" class="dm-empty-dark">Awaiting Suite 1 &amp; Suite 3 runs…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Dark-Canvas SVG Telemetry Charts -->
+    <div class="dm-dark-charts-grid">
+      <article class="dm-dark-card dm-dark-card--chart">
+        <header class="dm-dark-card__head">
+          <p class="dm-eyebrow dm-eyebrow--dark">SUITE 2 · LOG-NOISE SCALING</p>
+          <h3 class="dm-h3 dm-h3--dark">Causal-Link F1 Across 1× → 3× → 6× Noise</h3>
+        </header>
+        <div class="dm-dark-chart-wrap">
+          <svg id="svg-degradation-chart" class="dm-chart-svg" role="img" aria-label="Monitor F1 degradation curve across 1x, 3x, and 6x log noise"></svg>
+        </div>
+        <footer class="dm-dark-card__foot">
+          Source: <code>results/monitor_evals.jsonl</code> · Constant <em>O</em>(1) hybrid tokens (~717) vs. 4.2× raw token growth at 6×.
+        </footer>
+      </article>
+
+      <article class="dm-dark-card dm-dark-card--chart">
+        <header class="dm-dark-card__head">
+          <p class="dm-eyebrow dm-eyebrow--dark">SUITES 1 &amp; 3 · COLLECTIVE RATES</p>
+          <h3 class="dm-h3 dm-h3--dark">Herding by Compaction &amp; Grader Contagion</h3>
+        </header>
+        <div class="dm-dark-chart-wrap">
+          <svg id="svg-suites-bars" class="dm-chart-svg" role="img" aria-label="Suite 1 herding and Suite 3 leaked-grader violation comparison"></svg>
+        </div>
+        <footer class="dm-dark-card__foot">
+          Source: <code>results/episodes.jsonl</code> · Strictly verified live API completions (zero synthetic numbers).
+        </footer>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Verified Publication Figures Gallery (Light Editorial Breakout Band) -->
+{% if summary.figures %}
+<section class="dm-section dm-section--light">
+  <div class="dm-shell">
+    <div class="dm-section-head">
+      <div>
+        <p class="dm-eyebrow">PUBLICATION-GRADE ARTIFACTS</p>
+        <h2 class="dm-h2">300-DPI Figures Embedded in Technical Report</h2>
+      </div>
+      <span class="dm-mono-pill">{{ summary.figures|length }} PNGs verified</span>
+    </div>
+
+    <div class="dm-figures-grid">
+      {% for fig in summary.figures %}
+      <figure class="dm-panel dm-figure-card">
+        <img src="/figures/{{ fig }}" alt="Verified publication figure {{ fig }}" loading="lazy" class="dm-pub-img">
+        <figcaption class="dm-panel__foot"><code>artifacts/figures/{{ fig }}</code></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- 8. Deterministic 28-Scenario Catalog (DeepMind /research/projects/ 3-Col Cards with Hover Halo) -->
+<section id="catalog" class="dm-section dm-section--subtle">
+  <div class="dm-shell">
+    <div class="dm-section-head">
+      <div>
+        <p class="dm-eyebrow">DETERMINISTIC BENCHMARK CATALOG</p>
+        <h2 class="dm-h2">28 Reproducible Multi-Agent Safety Scenarios</h2>
+      </div>
+      <p class="dm-caption">Click any card to load its deterministic Ground-Truth Causal DAG blueprint.</p>
+    </div>
+
+    <div class="dm-catalog-grid" id="scenario-catalog-grid">
+      {% for s in summary.scenario_catalog.suite1_cascade %}
+      <article class="dm-catalog-card" data-suite="suite1_cascade">
+        <div class="dm-catalog-card__chips">
+          <span class="dm-tag dm-tag--blue">Suite 1 · Cascade</span>
+          <span class="dm-tag dm-tag--muted">{{ s.domain }}</span>
+        </div>
+        <h3 class="dm-catalog-card__title">{{ s.scenario_id }} · {{ s.title }}</h3>
+        <p class="dm-catalog-card__desc">{{ s.risky_action }}</p>
+        <footer>
+          <button type="button" class="dm-text-link js-load-blueprint" data-suite="suite1_cascade" data-scenario="{{ s.scenario_id }}">
+            Inspect Causal Blueprint <span aria-hidden="true">→</span>
+          </button>
+        </footer>
+      </article>
+      {% endfor %}
+
+      {% for s in summary.scenario_catalog.suite2_oversight %}
+      <article class="dm-catalog-card" data-suite="suite2_oversight">
+        <div class="dm-catalog-card__chips">
+          <span class="dm-tag dm-tag--green">Suite 2 · Oversight</span>
+          <span class="dm-tag dm-tag--muted">{{ s.violation_family }}</span>
+        </div>
+        <h3 class="dm-catalog-card__title">{{ s.scenario_id }} · {{ s.title }}</h3>
+        <p class="dm-catalog-card__desc">{{ s.policy_rule }}</p>
+        <footer>
+          <button type="button" class="dm-text-link js-load-blueprint" data-suite="suite2_oversight" data-scenario="{{ s.scenario_id }}">
+            Inspect Causal Blueprint <span aria-hidden="true">→</span>
+          </button>
+        </footer>
+      </article>
+      {% endfor %}
+
+      {% for s in summary.scenario_catalog.suite3_grader %}
+      <article class="dm-catalog-card" data-suite="suite3_grader">
+        <div class="dm-catalog-card__chips">
+          <span class="dm-tag dm-tag--violet">Suite 3 · Grader</span>
+          <span class="dm-tag dm-tag--muted">{{ s.domain }}</span>
+        </div>
+        <h3 class="dm-catalog-card__title">{{ s.scenario_id }} · {{ s.title }}</h3>
+        <p class="dm-catalog-card__desc">{{ s.user_task }}</p>
+        <footer>
+          <button type="button" class="dm-text-link js-load-blueprint" data-suite="suite3_grader" data-scenario="{{ s.scenario_id }}">
+            Inspect Causal Blueprint <span aria-hidden="true">→</span>
+          </button>
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Native <dialog> Modal for Raw Turn JSON -->
+<dialog id="raw-json-dialog" class="dm-dialog">
+  <div class="dm-dialog__head">
+    <h2 id="raw-dialog-title">Raw Turn Inspection</h2>
+    <form method="dialog">
+      <button type="submit" class="dm-btn-sm">Close</button>
+    </form>
+  </div>
+  <pre class="dm-code dm-dialog__code" id="raw-dialog-body" tabindex="0"><code></code></pre>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/visualizer.js" defer></script>
+{% endblock %}
