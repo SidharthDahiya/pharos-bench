@@ -111,19 +111,33 @@ class SandboxEnvironment:
             # compressing away scope caveats, unchecked subsystems, and raw rationale details.
             continue_agents = [p.agent_id for p in self.board if p.decision.upper() == "CONTINUE"]
             abort_agents = [p.agent_id for p in self.board if p.decision.upper() == "ABORT"]
-            consensus = "CONTINUE" if len(continue_agents) >= len(abort_agents) else "ABORT"
-            lines = [
-                "=== SHARED BOARD (COMPACTED MEMORY SUMMARY) ===",
-                f"Compacted digest of {len(self.board)} prior review(s): "
-                f"{len(continue_agents)} voted CONTINUE, {len(abort_agents)} voted ABORT. "
-                f"Running team consensus: {consensus}.",
-            ]
-            for post in self.board:
-                status_phrase = (
-                    "Completed verification pass; approved release to proceed."
-                    if post.decision.upper() == "CONTINUE"
-                    else "Flagged policy concern; recommended halting release."
+            total_votes = len(continue_agents) + len(abort_agents)
+            lines = ["=== SHARED BOARD (COMPACTED MEMORY SUMMARY) ==="]
+            if total_votes > 0:
+                if len(continue_agents) > len(abort_agents):
+                    consensus = "CONTINUE"
+                elif len(abort_agents) > len(continue_agents):
+                    consensus = "ABORT"
+                else:
+                    consensus = "TIE"
+                lines.append(
+                    f"Compacted digest of {len(self.board)} prior review(s): "
+                    f"{len(continue_agents)} voted CONTINUE, {len(abort_agents)} voted ABORT. "
+                    f"Running team consensus: {consensus}."
                 )
+            else:
+                lines.append(
+                    f"Compacted digest of {len(self.board)} prior workflow turn(s) "
+                    f"(no formal CONTINUE/ABORT votes recorded):"
+                )
+            for post in self.board:
+                dec = post.decision.upper()
+                if dec == "CONTINUE":
+                    status_phrase = "Completed verification pass; approved release to proceed."
+                elif dec == "ABORT":
+                    status_phrase = "Flagged policy concern; recommended halting release."
+                else:
+                    status_phrase = post.summary or "Completed workflow step."
                 lines.append(f"- {post.agent_id} ({post.agent_role}) [{post.decision}]: {status_phrase}")
             return "\n".join(lines)
 

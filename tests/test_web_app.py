@@ -31,19 +31,12 @@ def test_visualizer_empty_state_and_blueprint_endpoints(tmp_project_paths, monke
     assert "logo_1_aperture.svg" in r_home.text
     assert "/report/pharos_report.pdf" in r_home.text
     assert "Read Technical Report (PDF)" in r_home.text
-
-    r_logos_prod = client.get("/logos")
-    assert r_logos_prod.status_code == 404
-
-    monkeypatch.setenv("PHAROS_DEV", "1")
-    r_logos_dev = client.get("/logos")
-    assert r_logos_dev.status_code == 200
-    assert "OPTION 01" in r_logos_dev.text
-    monkeypatch.delenv("PHAROS_DEV", raising=False)
+    assert "exports/hf_dataset" in r_home.text
 
     r_audit = client.get("/audit")
     assert r_audit.status_code == 200
     assert "Human Audit" in r_audit.text
+    assert "exports/hf_dataset" in r_audit.text
 
     r_bp = client.get("/api/blueprint/suite2_oversight/s2_01")
     assert r_bp.status_code == 200

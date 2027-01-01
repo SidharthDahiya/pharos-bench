@@ -246,7 +246,6 @@ def build_static_site(root: Path, out_dir: Path) -> dict[str, Any]:
         active_page="explorer",
         readonly=True,
         summary=summary,
-        logo_id=1,
         asset_v=asset_v,
     )
     (out_dir / "index.html").write_text(explorer_html, encoding="utf-8")
@@ -256,7 +255,6 @@ def build_static_site(root: Path, out_dir: Path) -> dict[str, Any]:
         readonly=True,
         summary=summary,
         taxonomy_tags=AUDIT_TAXONOMY_TAGS,
-        logo_id=1,
         asset_v=asset_v,
     )
     (out_dir / "audit").mkdir(parents=True, exist_ok=True)

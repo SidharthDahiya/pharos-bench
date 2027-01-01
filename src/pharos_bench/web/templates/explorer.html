@@ -640,7 +640,7 @@ uv run pharos-bench monitor --types graph_correlator,llm_monitor_raw,hybrid_moni
           <span class="tr-trust-pill">PROVENANCE TRANSPARENCY</span>
           <h3 class="tr-trust-card__title">Honest separation between human researcher review and disclosed AI audits.</h3>
           <p class="tr-trust-card__body">
-            The Trace Forensics Workbench persists structured failure-mode tags alongside verbatim quotes, explicitly tagging <code>human_researcher</code> vs. <code>ai_secondary_audit</code> across the UI, HuggingFace card, and LaTeX report.
+            The Trace Forensics Workbench persists structured failure-mode tags alongside verbatim quotes, explicitly tagging <code>human_researcher</code> vs. <code>ai_secondary_audit</code> across the UI, <a href="https://github.com/SidharthDahiya/pharos-bench/tree/main/exports/hf_dataset" target="_blank" rel="noopener noreferrer" class="tr-text-link">HuggingFace dataset card ↗</a>, and LaTeX report.
           </p>
           <pre class="tr-trust-code"><code>results/human_audits.jsonl → {{ summary.overview.total_human_audits }} verified forensic records
 reviewer breakdown         → {{ summary.human_audits.n_human_audited }} human · {{ summary.human_audits.n_ai_secondary_audited }} ai_secondary_audit</code></pre>
@@ -690,7 +690,7 @@ reviewer breakdown         → {{ summary.human_audits.n_human_audited }} human 
       <div>
         <p class="tr-kicker">DETERMINISTIC BENCHMARK CATALOG</p>
         <h2 class="tr-h2">
-          28 Reproducible Scenarios.
+          <span id="catalog-heading-count">28 Reproducible Scenarios.</span>
           <span class="tr-muted-clause">Inspect any causal blueprint.</span>
         </h2>
       </div>

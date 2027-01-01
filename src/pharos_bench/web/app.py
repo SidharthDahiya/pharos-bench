@@ -275,12 +275,6 @@ def create_app(root: Path | None = None) -> FastAPI:
     async def healthz() -> dict[str, Any]:
         return {"status": "ok", "readonly": is_readonly_mode()}
 
-    def _logo_variant(request: Request) -> int:
-        if os.environ.get("PHAROS_DEV") == "1":
-            raw = request.query_params.get("logo", "1")
-            return int(raw) if raw in {"1", "2", "3", "4"} else 1
-        return 1
-
     @application.get("/", response_class=HTMLResponse)
     async def explorer_page(request: Request) -> HTMLResponse:
         summary = _load_live_summary()
@@ -291,7 +285,6 @@ def create_app(root: Path | None = None) -> FastAPI:
                 "active_page": "explorer",
                 "readonly": is_readonly_mode(),
                 "summary": summary,
-                "logo_id": _logo_variant(request),
                 "asset_v": compute_asset_version(STATIC_DIR),
             },
         )
@@ -307,24 +300,6 @@ def create_app(root: Path | None = None) -> FastAPI:
                 "readonly": is_readonly_mode(),
                 "summary": summary,
                 "taxonomy_tags": AUDIT_TAXONOMY_TAGS,
-                "logo_id": _logo_variant(request),
-                "asset_v": compute_asset_version(STATIC_DIR),
-            },
-        )
-
-    @application.get("/logos", response_class=HTMLResponse)
-    async def logos_page(request: Request) -> HTMLResponse:
-        if os.environ.get("PHAROS_DEV") != "1":
-            raise HTTPException(status_code=404, detail="Not Found")
-        summary = _load_live_summary()
-        return templates.TemplateResponse(
-            request=request,
-            name="logos.html",
-            context={
-                "active_page": "logos",
-                "readonly": is_readonly_mode(),
-                "summary": summary,
-                "logo_id": _logo_variant(request),
                 "asset_v": compute_asset_version(STATIC_DIR),
             },
         )

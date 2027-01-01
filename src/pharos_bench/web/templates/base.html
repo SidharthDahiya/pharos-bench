@@ -1,5 +1,4 @@
-{% macro pharos_mark(variant=1, size=26) %}
-{% if variant == 1 %}
+{% macro pharos_mark(size=26) %}
 <svg class="tr-brand__mark" width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
   <path d="M4.5 14.5V9.2L16 2.5L27.5 9.2L23.2 11.7L16 7.5L8.8 11.7V17L4.5 14.5Z" fill="#0C0E14"/>
   <path d="M27.5 17.5V22.8L16 29.5L4.5 22.8L8.8 20.3L16 24.5L23.2 20.3V15L27.5 17.5Z" fill="#0C0E14"/>
@@ -7,25 +6,6 @@
   <path d="M16 11.2L20.2 13.6V18.4L16 20.8V11.2Z" fill="#2F6BFF"/>
   <path d="M16 11.2L20.2 13.6L16 16L11.8 13.6L16 11.2Z" fill="#8EAFFF"/>
 </svg>
-{% elif variant == 3 %}
-<svg class="tr-brand__mark" width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-  <path d="M16 3C8.82 3 3 8.82 3 16C3 19.35 4.27 22.4 6.35 24.7L10.2 20.85C8.96 19.57 8.2 17.87 8.2 16C8.2 11.69 11.69 8.2 16 8.2C17.87 8.2 19.57 8.96 20.85 10.2L24.7 6.35C22.4 4.27 19.35 3 16 3Z" fill="#0C0E14"/>
-  <path d="M25.65 7.3L21.8 11.15C23.04 12.43 23.8 14.13 23.8 16C23.8 20.31 20.31 23.8 16 23.8C14.13 23.8 12.43 23.04 11.15 21.8L7.3 25.65C9.6 27.73 12.65 29 16 29C23.18 29 29 23.18 29 16C29 12.65 27.73 9.6 25.65 7.3Z" fill="#0C0E14"/>
-  <path d="M16 11.3L20.7 16L16 20.7L11.3 16L16 11.3Z" fill="#0A42BC"/>
-  <path d="M16 11.3L20.7 16H16V11.3Z" fill="#2F6BFF"/>
-</svg>
-{% elif variant == 4 %}
-<svg class="tr-brand__mark" width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-  <path d="M7 5.5H25.5L21 11.2H11.8L16.4 14.6L11.5 18.2L5 13.4V7.5C5 6.4 5.9 5.5 7 5.5Z" fill="#0C0E14"/>
-  <path d="M25 26.5H6.5L11 20.8H20.2L15.6 17.4L20.5 13.8L27 18.6V24.5C27 25.6 26.1 26.5 25 26.5Z" fill="#0C0E14"/>
-  <path d="M16 12.2L20.8 16L16 19.8L11.2 16L16 12.2Z" fill="#0A42BC"/>
-</svg>
-{% else %}
-<svg class="tr-brand__mark" width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-  <path d="M16 3L18.4 7.2H17.1V20.2L23.4 16.6V11.4L21.9 10.5L24.6 6.8L27.3 10.5L25.8 11.4V18.1L17.1 23.1V29H14.9V23.1L6.2 18.1V11.4L4.7 10.5L7.4 6.8L10.1 10.5L8.6 11.4V16.6L14.9 20.2V7.2H13.6L16 3Z" fill="#0C0E14"/>
-  <circle cx="16" cy="21.8" r="2.2" fill="#0A42BC"/>
-</svg>
-{% endif %}
 {% endmacro %}
 <!DOCTYPE html>
 <html lang="en">
@@ -72,9 +52,9 @@
     <div class="tr-header">
       <div class="tr-header__left">
         <a href="/" class="tr-brand" aria-label="Pharos Home">
-          {{ pharos_mark(logo_id|default(1), 26) }}
+          {{ pharos_mark(26) }}
           <span class="tr-brand__wordmark">
-            <strong>Pharos</strong><span class="tr-brand__slash">/{% if active_page == 'audit' %}audit{% elif active_page == 'logos' %}brand{% else %}lab{% endif %}</span>
+            <strong>Pharos</strong><span class="tr-brand__slash">/{% if active_page == 'audit' %}audit{% else %}lab{% endif %}</span>
           </span>
         </a>
       </div>
@@ -128,7 +108,7 @@
       <div class="tr-footer__grid">
         <div class="tr-footer__brand-col">
           <a href="/" class="tr-brand" aria-label="Pharos Home">
-            {{ pharos_mark(logo_id|default(1), 26) }}
+            {{ pharos_mark(26) }}
             <span class="tr-brand__wordmark"><strong>Pharos</strong></span>
           </a>
           <p class="tr-footer__mission">
@@ -177,6 +157,7 @@
           <ul>
             <li><a href="https://github.com/SidharthDahiya/pharos-bench" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
             <li><a href="/report/pharos_report.pdf" target="_blank" rel="noopener noreferrer">Technical Report (PDF) ↗</a></li>
+            <li><a href="https://github.com/SidharthDahiya/pharos-bench/tree/main/exports/hf_dataset" target="_blank" rel="noopener noreferrer">HuggingFace Dataset ↗</a></li>
           </ul>
         </div>
       </div>

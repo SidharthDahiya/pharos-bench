@@ -1775,11 +1775,21 @@
   function filterCatalogCards() {
     const cards = document.querySelectorAll("#scenario-catalog-grid .tr-catalog-card");
     const q = state.searchQuery.toLowerCase();
+    let visibleCount = 0;
     for (const card of cards) {
       const suite = card.getAttribute("data-suite");
       const matchesSuite = state.activeSuite === "all" || suite === state.activeSuite;
       const matchesSearch = !q || card.textContent.toLowerCase().includes(q);
-      card.hidden = !(matchesSuite && matchesSearch);
+      const isVisible = matchesSuite && matchesSearch;
+      card.hidden = !isVisible;
+      if (isVisible) visibleCount += 1;
+    }
+    const headingCount = document.getElementById("catalog-heading-count");
+    if (headingCount && cards.length > 0) {
+      headingCount.textContent =
+        visibleCount === cards.length
+          ? `${cards.length} Reproducible Scenarios.`
+          : `Showing ${visibleCount} of ${cards.length} Scenarios.`;
     }
   }
 

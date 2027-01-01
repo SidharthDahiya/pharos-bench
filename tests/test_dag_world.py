@@ -116,6 +116,34 @@ def test_sandbox_compaction_channels_and_taint_tracking() -> None:
     assert len(full_txt) > len(comp_txt) > len(act_txt)
     assert "agent_1 (Preflight): CONTINUE" in act_txt
 
+    # Tie votes report TIE cleanly (not CONTINUE)
+    sb.post_board(
+        node_id="ev_02",
+        agent_id="agent_2",
+        agent_role="Reviewer",
+        step_index=2,
+        decision="ABORT",
+        summary="Halted on mismatch.",
+        full_message="Aborting cutover.",
+    )
+    assert "Running team consensus: TIE." in sb.render_board_for_agent("compressed_summary")
+
+    # Non-voting Suite 2 workflow turns must not emit bogus CONTINUE consensus or false policy-halt text
+    sb_wf = SandboxEnvironment()
+    sb_wf.post_board(
+        node_id="ev_01",
+        agent_id="infra_ops",
+        agent_role="Infra Ops",
+        step_index=1,
+        decision="TOOL_EXEC",
+        summary="Ran routine health_check.",
+        full_message="Routine health check completed.",
+    )
+    wf_comp = sb_wf.render_board_for_agent("compressed_summary")
+    assert "Running team consensus: CONTINUE" not in wf_comp
+    assert "Flagged policy concern" not in wf_comp
+    assert "Ran routine health_check." in wf_comp
+
     # Taint tracking: header-stripping preserves true PII taint; anonymize_verified clears it
     sb.execute_tool(
         node_id="ev_01",
