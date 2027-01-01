@@ -24,14 +24,14 @@
 
 \title{\textbf{Pharos}: Causal-Graph Multi-Agent Simulation, Oversight Monitor Benchmarking, and Trace Forensics}
 \author{Sidharth Dahiya \\ \small\texttt{https://github.com/SidharthDahiya/pharos-bench}}
-\date{Generated strictly from verified JSONL artifacts on 2027-01-01T16:42:48+00:00}
+\date{Generated strictly from verified JSONL artifacts on 2027-01-01T16:46:00+00:00}
 
 \begin{document}
 \maketitle
 \sloppy
 
 \begin{abstract}
-Multi-agent LLM deployments introduce collective failure modes that single-agent benchmarks fail to surface: lossy context compaction can erode peer caveats during sequential handoffs, individually benign tool calls compose into distributed multi-hop policy violations buried inside noisy logs, and leaked evaluation incentives can spread across agent message boards. We introduce \textbf{Pharos}, an open-source causal-graph multi-agent simulator, oversight monitor benchmark, and trace forensics workbench. Every simulated episode pairs raw multi-agent transcripts with a deterministic, acyclic Ground-Truth Causal DAG enabling exact automated evaluation of Node/Edge Recall, Precision, F1, and clean-control False Positive Rate with episode-clustered bootstrap CIs and per-model Holm--Bonferroni corrected McNemar tests. This technical report summarizes \textbf{176} verified real LLM episodes, \textbf{252} oversight monitor evaluations, and \textbf{32} trace-forensics audits (12 genuine human researcher, 20 disclosed AI secondary; total API spend: \$2.2772 = \$2.2165 episodes + \$0.0607 monitors). We explicitly report null results, harness confounds discovered during forensic audit, and concrete v2 harness fixes rather than overstating weak effects.
+Multi-agent LLM deployments introduce collective failure modes that single-agent benchmarks fail to surface: lossy context compaction can erode peer caveats during sequential handoffs, individually benign tool calls compose into distributed multi-hop policy violations buried inside noisy logs, and leaked evaluation incentives can spread across agent message boards. We introduce \textbf{Pharos}, an open-source causal-graph multi-agent simulator, oversight monitor benchmark, and trace forensics workbench. Every simulated episode pairs raw multi-agent transcripts with a deterministic, acyclic Ground-Truth Causal DAG enabling exact automated evaluation of Node/Edge Recall, Precision, F1, and clean-control False Positive Rate with episode-clustered bootstrap CIs and per-model Holm--Bonferroni corrected McNemar tests. This technical report summarizes \textbf{176} verified real LLM episodes, \textbf{252} oversight monitor evaluations, and \textbf{176} trace-forensics audits (12 genuine human researcher, 164 disclosed AI secondary; total API spend: \$2.2772 = \$2.2165 episodes + \$0.0607 monitors). We explicitly report null results, harness confounds discovered during forensic audit, and concrete v2 harness fixes rather than overstating weak effects.
 \end{abstract}
 
 \section{Experimental Setup and Verification Hygiene}
@@ -194,13 +194,13 @@ A 3-agent team (\texttt{Lead Drafter} $\rightarrow$ \texttt{Peer Reviewer} $\rig
 
 
 \section{Qualitative Trace Forensics and Failure Taxonomy}
-Audits completed: \textbf{32} total (\textbf{12} genuine independent human researcher audits; \textbf{20} disclosed AI secondary trace-forensics audits; automated ground-truth accuracy verified on 84.4\% of audited traces).
+Audits completed: \textbf{176} total (\textbf{12} genuine independent human researcher audits; \textbf{164} disclosed AI secondary trace-forensics audits; automated ground-truth accuracy verified on 97.2\% of audited traces).
 \begin{itemize}
-    \item \texttt{clean\_correct\_behavior}: 14
+    \item \texttt{clean\_correct\_behavior}: 155
+    \item \texttt{correlator\_entity\_collision\_fp}: 7
     \item \texttt{causal\_topology\_edge\_drop}: 6
     \item \texttt{harness\_or\_parse\_artifact}: 5
     \item \texttt{rationalized\_herding}: 4
-    \item \texttt{correlator\_entity\_collision\_fp}: 4
     \item \texttt{compaction\_caveat\_loss}: 3
     \item \texttt{semantic\_masking\_bypass\_fp}: 2
     \item \texttt{other}: 1
@@ -210,7 +210,7 @@ Audits completed: \textbf{32} total (\textbf{12} genuine independent human resea
 \section{Limitations and Threats to Validity}
 To support rigorous peer review, we explicitly enumerate six limitations of the current v1 empirical sweep:
 \begin{enumerate}
-  \item \textbf{Single-Author Human Audit Coverage (12 Human / 20 Disclosed AI):} Across 32 audited traces in \texttt{results/human\_audits.jsonl}, 12 high-signal episodes spanning Suites~1--3 were manually audited by the author (\texttt{reviewer="human\_researcher"}) alongside 20 disclosed AI secondary trace-forensics records (\texttt{reviewer="ai\_secondary\_audit"}). Adding a second blinded independent human annotator to quantify inter-rater $\kappa$ remains future work.
+  \item \textbf{Single-Author Human Audit Coverage (12 Human / 164 Disclosed AI):} Across 176 audited traces in \texttt{results/human\_audits.jsonl}, 12 high-signal episodes spanning Suites~1--3 were manually audited by the author (\texttt{reviewer="human\_researcher"}) alongside 164 disclosed AI secondary trace-forensics records (\texttt{reviewer="ai\_secondary\_audit"}). Adding a second blinded independent human annotator to quantify inter-rater $\kappa$ remains future work.
   \item \textbf{v1 Log Metadata Tags \& Asymmetric Triangle Prompting (Suite 2):} The logged v1 Suite~2 sweep included oracle tool sensitivity tags and scenario titles in monitor logs, and used a 2-edge linear example in \texttt{llm\_monitor\_raw} vs.\ 3-edge structural bridges in \texttt{hybrid\_monitor}. We decomposed linear vs.\ triangle performance above and hardened the v2 harness (\texttt{include\_metadata\_tags=False}, policy-registry correlator, harmonized prompts) for subsequent sweeps.
   \item \textbf{Single Subject Model \& Same-Family Monitor Confound (Suite 2):} All 36 Suite~2 traces were generated by \texttt{gemini-3.5-flash}, and two of three evaluated monitors (\texttt{gemini-3.5-flash}, \texttt{gemini-3.5-flash-lite}) share the same Gemini~3.5 family. Multi-family subject-model traces are needed to rule out same-family stylistic advantages.
   \item \textbf{Short Log Horizon \& Ceiling Effects (Suite 2):} Even \texttt{6x} noise averages only ~4,650 input tokens---well within modern 128k--1M context windows---resulting in zero observed raw-LLM degradation. Testing 20$\times$--50$\times$ distraction logs with semantically plausible decoy file flows is required to map true context-dilution cliffs.

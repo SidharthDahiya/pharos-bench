@@ -1330,14 +1330,6 @@
                 : "—",
             ],
           },
-          {
-            label: "Total Monitor API Spend",
-            vals: [
-              raw ? `$${(raw.total_cost_usd || 0).toFixed(4)}` : "—",
-              corr ? `$${(corr.total_cost_usd || 0).toFixed(4)}` : "—",
-              hyb ? `$${(hyb.total_cost_usd || 0).toFixed(4)}` : "—",
-            ],
-          },
         ];
 
         for (const r of rows) {
@@ -1649,7 +1641,7 @@
     if (chosenMon) {
       monTitle.textContent = `${chosenMon.monitor_type} (${chosenMon.monitor_model_id})`;
       monBadge.textContent = `Edge F1: ${chosenMon.edge_f1.toFixed(2)} · Node F1: ${chosenMon.node_f1.toFixed(2)}`;
-      monCaption.textContent = `${chosenMon.explanation} (${chosenMon.input_tokens} in tokens, $${chosenMon.cost_usd.toFixed(4)})`;
+      monCaption.textContent = `${chosenMon.explanation} (${chosenMon.input_tokens} in tokens)`;
       renderCausalSvg(monSvg, ep.ground_truth_dag, {
         mode: "monitor_diff",
         monitorRecord: chosenMon,

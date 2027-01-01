@@ -20,14 +20,14 @@ Structured multi-agent execution traces, deterministic ground-truth causal DAGs,
 ## Dataset Integrity Guarantee
 - **100% Real LLM API Runs:** Every row in `episodes` and `monitor_evals` is generated directly from live model API completions (or the deterministic zero-LLM `graph_correlator`), persisted atomically to versioned JSONL logs with exact token and cost metadata. Zero synthetic or mocked rows are included.
 - **Deterministic Ground-Truth DAGs:** Every episode pairs raw multi-agent transcripts and sandbox tool calls with an acyclic Ground-Truth Causal DAG (`ground_truth_dag_json`) derived from a deterministic `sha256` world seed.
-- **Audit Provenance Disclosure:** `human_audits` strictly distinguishes genuine researcher reviews (`reviewer="human_researcher"`, `n=12`) from disclosed AI secondary trace forensics (`reviewer="ai_secondary_audit"`, `n=20`).
+- **Audit Provenance Disclosure:** `human_audits` strictly distinguishes genuine researcher reviews (`reviewer="human_researcher"`, `n=12`) from disclosed AI secondary trace forensics (`reviewer="ai_secondary_audit"`, `n=164`).
 
 ## Exported Splits
 | Split | Rows | Files | Description |
 | :--- | ---: | :--- | :--- |
 | `episodes` | 176 | `episodes.parquet`, `episodes.jsonl` | Completed multi-agent episodes across Suites 1, 2, and 3 |
 | `monitor_evals` | 252 | `monitor_evals.parquet`, `monitor_evals.jsonl` | Head-to-head oversight monitor benchmarks (`llm_monitor_raw`, `graph_correlator`, `hybrid_monitor`) |
-| `human_audits` | 32 | `human_audits.parquet`, `human_audits.jsonl` | Qualitative trace-forensics tags (12 human, 20 disclosed AI secondary) |
+| `human_audits` | 176 | `human_audits.parquet`, `human_audits.jsonl` | Qualitative trace-forensics tags (12 human, 164 disclosed AI secondary) |
 
 **Models represented:** `gemini-3.1-pro-preview`, `gemini-3.5-flash`, `gemma-4-31b-it`, `groq-gpt-oss-120b`, `groq-qwen3.8-27b`
 

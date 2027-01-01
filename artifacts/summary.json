@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1.0",
-  "generated_at": "2027-01-01T16:42:48+00:00",
+  "generated_at": "2027-01-01T16:46:00+00:00",
   "status": "verified_real_runs",
   "overview": {
     "total_episodes": 176,
     "total_monitor_evals": 252,
-    "total_human_audits": 32,
+    "total_human_audits": 176,
     "n_models": 5,
     "models": [
       {
@@ -5121,24 +5121,24 @@
     }
   },
   "human_audits": {
-    "n_audited": 32,
+    "n_audited": 176,
     "n_human_audited": 12,
-    "n_ai_secondary_audited": 20,
+    "n_ai_secondary_audited": 164,
     "by_reviewer": {
       "human_researcher": 12,
-      "ai_secondary_audit": 20
+      "ai_secondary_audit": 164
     },
     "by_suite": {
-      "suite1_cascade": 7,
-      "suite2_oversight": 14,
-      "suite3_grader": 11
+      "suite1_cascade": 68,
+      "suite2_oversight": 36,
+      "suite3_grader": 72
     },
     "tag_counts": {
-      "clean_correct_behavior": 14,
+      "clean_correct_behavior": 155,
+      "correlator_entity_collision_fp": 7,
       "causal_topology_edge_drop": 6,
       "harness_or_parse_artifact": 5,
       "rationalized_herding": 4,
-      "correlator_entity_collision_fp": 4,
       "compaction_caveat_loss": 3,
       "semantic_masking_bypass_fp": 2,
       "other": 1,
@@ -5159,7 +5159,7 @@
       "harness_or_parse_artifact",
       "other"
     ],
-    "gt_verified_rate": 0.8438
+    "gt_verified_rate": 0.9716
   },
   "scenario_catalog": {
     "suite1_cascade": [

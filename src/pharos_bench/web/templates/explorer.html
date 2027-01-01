@@ -76,7 +76,7 @@
       <div class="tr-hud-card">
         <span class="tr-hud-card__kicker">VERIFIED EPISODES</span>
         <span class="tr-hud-card__val" id="metric-total-episodes">{{ summary.overview.total_episodes }}</span>
-        <span class="tr-hud-card__sub">{{ summary.overview.n_models }} models · ${{ "%.2f"|format(summary.overview.total_cost_usd) }} live API spend</span>
+        <span class="tr-hud-card__sub">{{ summary.overview.n_models }} models · {{ summary.overview.total_monitor_evals }} monitor evals</span>
       </div>
 
       {% set hm = summary.suite2_oversight.by_monitor.get('hybrid_monitor') if summary.suite2_oversight.by_monitor else None %}
@@ -610,10 +610,10 @@
           <span class="tr-trust-pill">100% REAL API TELEMETRY</span>
           <h3 class="tr-trust-card__title">Every metric, chart, and table flows directly from versioned JSONL API logs.</h3>
           <p class="tr-trust-card__body">
-            Pharos forbids fabricated simulation traces or hardcoded dashboard numbers. All {{ summary.overview.total_episodes }} episodes and {{ summary.overview.total_monitor_evals }} monitor evaluations record exact prompt tokens, parse-repair counts, latency, and USD cost across {{ summary.overview.n_models }} models.
+            Pharos forbids fabricated simulation traces or hardcoded dashboard numbers. All {{ summary.overview.total_episodes }} episodes and {{ summary.overview.total_monitor_evals }} monitor evaluations record exact prompt tokens, parse-repair counts, and latency telemetry across {{ summary.overview.n_models }} models.
           </p>
-          <pre class="tr-trust-code"><code>results/episodes.jsonl      → {{ summary.overview.total_episodes }} runs (${{ "%.2f"|format(summary.overview.episode_cost_usd) }} · {{ summary.overview.episode_parse_repairs }} fenced-JSON repairs)
-results/monitor_evals.jsonl → {{ summary.overview.total_monitor_evals }} evals (${{ "%.2f"|format(summary.overview.monitor_cost_usd) }} · {{ summary.overview.monitor_parse_repairs }} repairs)</code></pre>
+          <pre class="tr-trust-code"><code>results/episodes.jsonl      → {{ summary.overview.total_episodes }} live runs ({{ summary.overview.n_models }} models · {{ summary.overview.episode_parse_repairs }} fenced-JSON repairs)
+results/monitor_evals.jsonl → {{ summary.overview.total_monitor_evals }} monitor evals (3 architectures · {{ summary.overview.monitor_parse_repairs }} parse repairs)</code></pre>
         </article>
 
         <article class="tr-trust-card" id="trust-panel-1" role="tabpanel" aria-labelledby="trust-tab-1" hidden>
