@@ -15,7 +15,7 @@
     },
     "human_audits": {
       "name": "human_audits",
-      "rows": 28,
+      "rows": 32,
       "jsonl": "human_audits.jsonl",
       "parquet": "human_audits.parquet"
     }
