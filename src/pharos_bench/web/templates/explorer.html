@@ -314,7 +314,13 @@
 
     <!-- Warm Linen Framed Side-by-Side Floating Graph Windows -->
     <div class="tr-linen-stage">
-      <p id="dag-truncation-banner" class="tr-trunc-banner" hidden></p>
+      <div id="dag-stage-bar" class="tr-stage-bar">
+        <p id="dag-truncation-banner" class="tr-stage-bar__meta">Loading causal provenance layout…</p>
+        <div id="dag-view-toggle" class="tr-stage-toggle" role="group" aria-label="Causal graph density view" hidden>
+          <button type="button" class="tr-stage-toggle__btn" data-dag-view="causal" aria-pressed="true">Causal Focus</button>
+          <button type="button" class="tr-stage-toggle__btn" data-dag-view="all" aria-pressed="false" id="dag-view-all-btn">All Events</button>
+        </div>
+      </div>
       <div class="tr-graph-grid">
         <article class="tr-window">
           <header class="tr-window__head">

@@ -1361,16 +1361,65 @@ figcaption code {
   flex: 1 1 12rem;
 }
 
-.tr-trunc-banner {
+.tr-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
   margin: 0 0 0.9rem;
-  padding: 0.55rem 0.85rem;
-  border-radius: 0.5rem;
-  background: var(--tr-cobalt-100);
-  border: 1px solid rgba(10, 66, 188, 0.22);
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(180, 146, 102, 0.22);
+}
+
+.tr-stage-bar__meta {
+  margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   line-height: 1.45;
-  color: var(--tr-cobalt-800);
+  color: var(--tr-ink-2);
+}
+
+.tr-stage-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem;
+  border-radius: 0.45rem;
+  background: var(--tr-paper-2);
+  border: 1px solid var(--tr-line);
+}
+
+.tr-stage-toggle[hidden] {
+  display: none;
+}
+
+.tr-stage-toggle__btn {
+  min-block-size: 1.85rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 0.34rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tr-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tr-stage-toggle__btn:hover {
+  color: var(--tr-ink);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.tr-stage-toggle__btn[aria-pressed="true"] {
+  background: var(--tr-ink);
+  color: var(--tr-white);
+  border-color: var(--tr-ink);
 }
 
 .tr-mono-pill {
@@ -1394,19 +1443,69 @@ figcaption code {
 }
 
 .tr-graph-canvas {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 0.75rem;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.85rem 0.75rem;
   background-color: var(--tr-white);
-  background-image: radial-gradient(rgba(12, 14, 20, 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(12, 14, 20, 0.09) 1px, transparent 1px);
   background-size: 20px 20px;
   border-block: 1px solid var(--tr-line);
 }
 
+@media (max-width: 640px) {
+  .tr-linen-stage {
+    padding: 0.65rem;
+  }
+
+  .tr-graph-canvas {
+    padding: 0.55rem 0.3rem;
+  }
+}
+
+.tr-graph-canvas--expanded {
+  display: block;
+  max-block-size: 36rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
 .tr-dag-svg {
+  display: block;
   inline-size: 100%;
-  min-block-size: 19rem;
+  max-inline-size: 32rem;
+  margin-inline: auto;
   block-size: auto;
+}
+
+.tr-dag-node {
+  cursor: pointer;
+}
+
+.tr-dag-node:hover .tr-dag-card,
+.tr-dag-node:focus-visible .tr-dag-card {
+  stroke: var(--tr-cobalt-800);
+  stroke-width: 2.2;
+}
+
+.tr-dag-node:focus-visible {
+  outline: none;
+}
+
+.tr-dag-noise-pill {
+  cursor: pointer;
+}
+
+.tr-dag-noise-pill:hover rect,
+.tr-dag-noise-pill:focus-visible rect {
+  fill: var(--tr-cobalt-50);
+  stroke: var(--tr-cobalt-600);
+}
+
+.tr-dag-noise-pill:focus-visible {
+  outline: none;
 }
 
 .tr-window__foot {
