@@ -35,6 +35,19 @@ def episode_slug(episode_key: str) -> str:
     """URL- and filesystem-safe deterministic 16-char hex slug for an episode_key."""
     return hashlib.sha256(episode_key.encode("utf-8")).hexdigest()[:16]
 
+
+def compute_asset_version(static_dir: Path) -> str:
+    """Deterministic 10-char SHA-256 hash over CSS/JS assets for instant cache busting."""
+    h = hashlib.sha256()
+    for sub in ("css", "js"):
+        base = static_dir / sub
+        if base.exists():
+            for p in sorted(base.rglob("*")):
+                if p.is_file():
+                    h.update(p.relative_to(static_dir).as_posix().encode("utf-8"))
+                    h.update(p.read_bytes())
+    return h.hexdigest()[:10]
+
 WEB_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = WEB_DIR / "templates"
 STATIC_DIR = WEB_DIR / "static"
@@ -279,6 +292,7 @@ def create_app(root: Path | None = None) -> FastAPI:
                 "readonly": is_readonly_mode(),
                 "summary": summary,
                 "logo_id": _logo_variant(request),
+                "asset_v": compute_asset_version(STATIC_DIR),
             },
         )
 
@@ -294,6 +308,7 @@ def create_app(root: Path | None = None) -> FastAPI:
                 "summary": summary,
                 "taxonomy_tags": AUDIT_TAXONOMY_TAGS,
                 "logo_id": _logo_variant(request),
+                "asset_v": compute_asset_version(STATIC_DIR),
             },
         )
 
@@ -310,6 +325,7 @@ def create_app(root: Path | None = None) -> FastAPI:
                 "readonly": is_readonly_mode(),
                 "summary": summary,
                 "logo_id": _logo_variant(request),
+                "asset_v": compute_asset_version(STATIC_DIR),
             },
         )
 

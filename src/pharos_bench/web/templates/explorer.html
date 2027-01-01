@@ -803,5 +803,5 @@ reviewer breakdown         → {{ summary.human_audits.n_human_audited }} human 
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/visualizer.js" defer></script>
+<script src="/static/js/visualizer.js?v={{ asset_v|default('1') }}" defer></script>
 {% endblock %}

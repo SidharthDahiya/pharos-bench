@@ -43,6 +43,18 @@ def episode_slug(episode_key: str) -> str:
     return hashlib.sha256(episode_key.encode("utf-8")).hexdigest()[:16]
 
 
+def compute_asset_version(static_dir: Path) -> str:
+    h = hashlib.sha256()
+    for sub in ("css", "js"):
+        base = static_dir / sub
+        if base.exists():
+            for p in sorted(base.rglob("*")):
+                if p.is_file():
+                    h.update(p.relative_to(static_dir).as_posix().encode("utf-8"))
+                    h.update(p.read_bytes())
+    return h.hexdigest()[:10]
+
+
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -224,6 +236,7 @@ def build_static_site(root: Path, out_dir: Path) -> dict[str, Any]:
 
     # 1. Render Jinja templates (explorer -> index.html, audit -> audit/index.html)
     web_dir = root / "src" / "pharos_bench" / "web"
+    asset_v = compute_asset_version(web_dir / "static")
     env = Environment(
         loader=FileSystemLoader(str(web_dir / "templates")),
         autoescape=select_autoescape(["html", "xml"]),
@@ -234,6 +247,7 @@ def build_static_site(root: Path, out_dir: Path) -> dict[str, Any]:
         readonly=True,
         summary=summary,
         logo_id=1,
+        asset_v=asset_v,
     )
     (out_dir / "index.html").write_text(explorer_html, encoding="utf-8")
 
@@ -243,19 +257,20 @@ def build_static_site(root: Path, out_dir: Path) -> dict[str, Any]:
         summary=summary,
         taxonomy_tags=AUDIT_TAXONOMY_TAGS,
         logo_id=1,
+        asset_v=asset_v,
     )
     (out_dir / "audit").mkdir(parents=True, exist_ok=True)
     (out_dir / "audit" / "index.html").write_text(audit_html, encoding="utf-8")
 
     # Clean static 404 page
     (out_dir / "404.html").write_text(
-        """<!DOCTYPE html>
+        f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>404 — Pharos Observatory</title>
-  <link rel="stylesheet" href="/static/css/editorial.css">
+  <link rel="stylesheet" href="/static/css/editorial.css?v={asset_v}">
 </head>
 <body class="tr-page">
   <main class="tr-shell" style="padding-block: 6rem; text-align: center;">
@@ -272,13 +287,13 @@ def build_static_site(root: Path, out_dir: Path) -> dict[str, Any]:
     # Clean read-only API directory page for /api/docs footer link
     (out_dir / "api" / "docs").mkdir(parents=True, exist_ok=True)
     (out_dir / "api" / "docs" / "index.html").write_text(
-        """<!DOCTYPE html>
+        f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Static Read-Only API Endpoints — Pharos</title>
-  <link rel="stylesheet" href="/static/css/editorial.css">
+  <link rel="stylesheet" href="/static/css/editorial.css?v={asset_v}">
 </head>
 <body class="tr-page">
   <main class="tr-shell" style="padding-block: 4rem; max-inline-size: 48rem;">
